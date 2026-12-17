@@ -1,15 +1,15 @@
 # 📡 RF & Telecommunications Engineering Portfolio
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
-[![GitHub Pages](https://img.shields.io/github/deployments/AlvGJ-UGR/telecom-portfolio/github-pages?label=pages)](https://alvgj-ugr.github.io/telecom-portfolio/)
+[![GitHub Pages](https://img.shields.io/github/deployments/AlvGJ-UGR/telecom-portfolio/github-pages?label=pages)](https://alvgj-ugr.github.io/Telecom-portfolio/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](projects/01-sdr-fundamentals/requirements.txt)
-[![Build](https://img.shields.io/github/actions/workflow/status/AlvGJ-UGR/telecom-portfolio/ci.yml?label=build)](https://github.com/AlvGJ-UGR/telecom-portfolio/actions)
+[![Build](https://img.shields.io/github/actions/workflow/status/AlvGJ-UGR/Telecom-portfolio/ci.yml?label=build)](https://github.com/AlvGJ-UGR/Telecom-portfolio/actions)
 
 🇪🇸 Español | 🇬🇧 [English version](README.en.md)
 
 > RF, antenna, SDR and satellite ground-station systems — designed, simulated, fabricated (in progress) and measured (pending hardware), end to end.
 
-**🌐 [Portfolio site](https://alvgj-ugr.github.io/telecom-portfolio/)** · 📋 [Project status](PROJECT_STATE.md) · 🗺️ [Roadmap](docs/roadmap.md)
+**🌐 [Portfolio site](https://alvgj-ugr.github.io/Telecom-portfolio/)** · 📋 [Project status](PROJECT_STATE.md) · 🗺️ [Roadmap](docs/roadmap.md)
 
 ---
 
@@ -72,4 +72,4 @@ projects/NN-nombre/
 
 ## Explorar en profundidad
 
-La [web del portfolio](https://alvgj-ugr.github.io/telecom-portfolio/) ofrece navegación interactiva por proyecto, gráficas de simulación (VSWR, patrones de radiación, cartas de Smith) y las derivaciones matemáticas completas de cada diseño de antena. El detalle técnico exhaustivo — con ecuaciones, barridos paramétricos y datos crudos — vive en el `README.md` y los documentos de diseño de cada carpeta de proyecto.
+La [web del portfolio](https://alvgj-ugr.github.io/Telecom-portfolio/) ofrece navegación interactiva por proyecto, gráficas de simulación (VSWR, patrones de radiación, cartas de Smith) y las derivaciones matemáticas completas de cada diseño de antena. El detalle técnico exhaustivo — con ecuaciones, barridos paramétricos y datos crudos — vive en el `README.md` y los documentos de diseño de cada carpeta de proyecto.
