@@ -22,5 +22,5 @@ Thumbs.db
 *.wav
 raw_captures/
 
-#ai
-./ai
+# AI project state (keep .ai/ tracked, ignore only local caches if any)
+# ./ai was too broad: matched .ai/ which holds PROJECT_STATE, MASTER_PLAN, etc.

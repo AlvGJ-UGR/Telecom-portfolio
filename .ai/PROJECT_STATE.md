@@ -217,13 +217,12 @@ El usuario preguntó después, explícitamente, si al ser el rotor parte del pro
 
 * Ningún proyecto tiene todavía datos experimentales reales (todo lo mostrado en READMEs como "resultados" es modo demo, correctamente etiquetado como tal). Riesgo de que el portfolio parezca menos avanzado de lo que la documentación sugiere si un revisor no lee las etiquetas de "demo" con atención.
 * `qfh_support.scad` usa valores placeholder (H1/Dc1/H2/Dc2) explícitamente marcados como no válidos para imprimir — riesgo bajo porque está bien documentado, pero a vigilar para que no se imprima por error antes de ejecutar la calculadora real.
-* `CHANGELOG.md` está referenciado en `CLAUDE.md` y en este mismo documento como parte del flujo de mantenimiento, pero no está presente en el repositorio (no se ha podido actualizar en esta sesión porque no existe).
+* `CHANGELOG.md` está referenciado en `CLAUDE.md` y en este mismo documento como parte del flujo de mantenimiento — existe y está actualizado, pero su formato es libre (no estricto Keep a Changelog).
 
 ---
 
 # Deuda técnica
 
-* `CHANGELOG.md` no existe todavía pese a estar referenciado en el flujo de trabajo (`CLAUDE.md` y este documento). Crear cuando se decida su formato.
 * `docs/roadmap.md` marca su tabla de presupuesto como no reconciliada con los BOM detallados por proyecto — pendiente de una pasada de reconciliación cuando los BOM estén más cerrados (especialmente Proyecto 04, que depende de asunciones aún sin verificar).
 
 ---
@@ -240,7 +239,7 @@ Checklist general
 
 * [x] Documentación actualizada (esta sesión)
 * [x] README actualizado (ya estaban al día, se ha verificado en esta sesión)
-* [ ] CHANGELOG actualizado (no existe el archivo — ver Deuda técnica)
+* [x] CHANGELOG actualizado (existe y se mantiene)
 * [x] MASTER_PLAN actualizado (Fase A del Proyecto 03 completa; Fase B reescrita conforme a la decisión de mantener Gpredict como motor de predicción)
 * [x] Código consistente (no se ha modificado código en esta sesión)
 * [x] Arquitectura consistente (conflicto Fase B resuelto — ver Notas y `DECISIONS.md`)

@@ -54,7 +54,7 @@ Primera antena del proyecto. Elegida por ser la topología con modelo teórico m
 
 **Resumen**: lazos a 33.07mm de lado (gap 3mm, hilo 1mm), reflector de malla verificada a 34.4mm (0.28λ) de los lazos, 85×145mm. Zin simulada 39.26+13.10j Ω @ 2440MHz (VSWR₅₀=1.46), ganancia pico 8.07dBi, F/B 4.01dB (malla fina de 512 hilos) — este último dato, más bajo de lo que suele citarse informalmente para esta topología, se documenta tal cual (con comprobación de convergencia de malla que descarta que sea un artefacto de simulación) y queda pendiente de contrastar con medición real.
 
-Helicoidal: sin empezar.
+Helicoidal axial 2.4GHz — **simulada en PyNEC** (ganancia 12.46dBi, Zin 173.4−155.3j Ω, pregunta abierta de reactancia).
 
 ## Antena 3: Helicoidal axial, 2.4GHz
 
