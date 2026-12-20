@@ -235,3 +235,25 @@ Corregido:
 ## 2026-12-19
 
 Modificado: nombre del repositorio normalizado a `Telecom-portfolio` (mayúscula) en badges y URLs de GitHub Pages de `README.md`, `README.en.md`, `docs/README.md` y `docs/index.html`, siguiendo las correcciones hechas en el repositorio (commits del 14-oct y 17-dic).
+
+---
+
+## 2026-12-20
+
+Correcciones de auditoría:
+
+* `.gitignore`: eliminado `./ai` (ignoraba `.ai/` con PROJECT_STATE, MASTER_PLAN, DECISIONS, CLAUDE).
+* `.github/workflows/ci.yml`: ramas cambiadas de `main` a `master` (coincidir con default branch local).
+* `PROJECT_STATE.md`: corregidas 3 referencias a CHANGELOG.md "no existe" (sí existe desde 2026-10-10).
+* `projects/02/README.md`: "Helicoidal: sin empezar" → "simulada en PyNEC".
+
+Nuevo modulo:
+
+* `projects/03/rotor/kinematics.py`: cinematica del rotor — calculo de pasos entre posiciones Az/El, duracion estimada, camino mas corto en AZ, validacion (25 tests OK).
+* `projects/03/rotor/tests/test_kinematics.py`.
+
+Inicializacion:
+
+* Repositorio no era Git — creado, commit inicial de todo el contenido.
+* Tests: rotctld_bridge 11/11 OK, link_budget 9/9 OK.
+* Funciones core verificadas: spectrum_analyzer (PSD), adsb_logger (Haversine, bearing), coverage_plot (radio_horizon), link_budget (FSPL, sensibilidad, knife-edge, Fresnel, horizon, max_range).

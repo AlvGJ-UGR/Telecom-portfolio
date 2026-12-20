@@ -67,7 +67,7 @@ Control mecánico
 * [x] drivers
 * [x] finales de carrera — azimut y elevación resueltos por completo (soporte+taco en ambos ejes; elevación vía pieza independiente calibrada en campo) — ver `rotor/rotor_design.md`
 * [x] homing — implementado en firmware v2 para ambos ejes, revisado a mano y con la lógica del puente probada con mocks; pendiente de compilación real y prueba con hardware
-* [ ] cinemática
+* [x] cinemática — módulo `kinematics.py` con cálculo de pasos, duración, camino más corto en AZ, validación (25 tests)
 
 ---
 
