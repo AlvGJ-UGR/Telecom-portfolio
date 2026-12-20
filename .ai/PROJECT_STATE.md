@@ -1,0 +1,254 @@
+# PROJECT STATE
+
+> Este documento representa el estado actual del repositorio y debe mantenerse actualizado tras cada sesión de trabajo.
+
+---
+
+# Estado general
+
+Proyecto:
+
+Portfolio de Ingeniería RF & Telecomunicaciones
+
+Versión:
+
+v0.1.0 (Development)
+
+Estado:
+
+🟡 Desarrollo activo — buena parte del trabajo de diseño/software está por delante del trabajo de hardware real. Ningún proyecto tiene todavía datos experimentales.
+
+---
+
+# Proyecto prioritario
+
+**03 - Satellite Ground Station**
+
+Prioridad:
+
+⭐⭐⭐⭐⭐
+
+Motivo:
+
+Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos de:
+
+* SDR
+* RF
+* Satélites
+* ESP32
+* Control de motores
+* Diseño mecánico
+* Procesamiento de señal
+* Automatización
+
+---
+
+# Última sesión
+
+Fecha:
+
+2026-10-10
+
+---
+
+Trabajo realizado
+
+* Web GitHub Pages (`docs/`) evolucionada: fondo gris oscuro, Inter, acento verde único, casos de estudio por proyecto, visualizaciones RF (regla de espectro log, waterfall sintético, Smith), animaciones ligeras con `prefers-reduced-motion`.
+* README principal reescrito (ES + `README.en.md`), `LICENSE` (MIT) y CI (`.github/workflows/ci.yml`, ejecuta los scripts del Proyecto 01 en `--demo`; verificado en local).
+* Proyecto 01: documentación ampliada (`setup_guide.md`, `antenna_design.md`, scripts completos, CSV demo). Proyecto 04: README completo con tabla de supuestos.
+* Creados `docs/roadmap.md` y `projects/03-satellite-ground-station/docs/rotctld_protocol_notes.md` (enlazados desde los README).
+* Hélice 2.4 GHz: probada primera vuelta ahusada (`sim/helix_24_tapered_nec2.py`); Zin no converge con el mallado, así que no se declara adaptación (ganancia sí converge: ≈12.5–12.7 dBi uniforme, ≈14.0–14.2 dBi ahusada). Adaptación pendiente de NanoVNA.
+* Proyecto 03: 11 tests sin hardware del puente `rotctld` (`rotor/tests/`); el puente cierra sesión con `q`. Proyecto 04: `src/link_budget.py` (presupuesto de enlace teórico con horizonte radio, Fresnel, airtime) + 9 tests + gráfica. CI con jobs para Proyectos 01, 03 y 04. Web: hallazgo de la hélice y gráfica de enlace añadidos.
+* Sin mediciones reales: todo sigue siendo diseño/simulación/demo.
+
+README raíz y `docs/README.md` ya alineados con la realidad del repo.
+
+---
+
+# Sesión anterior (2026-07-03)
+
+
+Trabajo realizado
+
+* Detectado que el Proyecto 03 no tenía ninguna tarea de software pura pendiente (todo lo restante depende de hardware/decisiones de materiales), así que se ha avanzado el Proyecto 02 (siguiente prioridad de `MASTER_PLAN.md` con trabajo ejecutable en software).
+* Instalado y validado PyNEC (wrapper Python de `nec2++`, motor NEC2 real) contra un caso de referencia conocido (dipolo de media onda) antes de confiar en resultados de geometrías más complejas.
+* Diseñada, simulada y documentada una **Yagi-Uda de 3 elementos para 868 MHz** (banda ISM EU, misma banda que el Proyecto 04): ajuste de resonancia por simulación (no cálculo cerrado), barrido paramétrico de separación entre elementos con datos reales de trade-off ganancia/impedancia/F-B, y diseño final elegido con justificación explícita y limitaciones documentadas.
+* Diseñado el **soporte 3D paramétrico** de esa Yagi (boom + 3 soportes de elemento en una sola pieza) y **validado geométricamente antes de darlo por bueno**: instalado OpenSCAD, renderizado a STL, y comprobada la conectividad real de la malla con `trimesh`. Se detectó y corrigió un fallo real (la primera versión generaba 15 volúmenes desconectados — los soportes no estaban fundidos con el boom, se habrían caído al imprimir); tras la corrección, un único componente de volumen positivo (pieza imprimible completa). El montaje al mástil se dejó fuera deliberadamente tras detectar que un primer intento de integrarlo arriesgaba seccionar el boom estructuralmente.
+* Todos los resultados numéricos, gráficas y comprobaciones geométricas provienen de herramientas realmente ejecutadas en esta sesión (scripts, JSON, render STL incluidos), no de valores inventados.
+
+---
+
+Archivos modificados
+
+* `projects/02-antenna-design-vna/README.md` (de "no iniciado" a Yagi simulada + soporte 3D validado)
+* `projects/02-antenna-design-vna/antenna/yagi_design.md` (sección de soporte 3D añadida)
+* `MASTER_PLAN.md` (Proyecto 02: investigación, diseño de la Yagi, y avance de fabricación marcados)
+* `PROJECT_STATE.md`
+* `CHANGELOG.md`
+
+Archivos nuevos
+
+* `projects/02-antenna-design-vna/antenna/yagi_design.md`
+* `projects/02-antenna-design-vna/antenna/yagi_support.scad`
+* `projects/02-antenna-design-vna/sim/yagi_868_nec2.py`
+* `projects/02-antenna-design-vna/sim/yagi_868_final_results.json`
+* `projects/02-antenna-design-vna/sim/spacing_sweep_results.json`
+* `projects/02-antenna-design-vna/assets/yagi_868_vswr.png`
+* `projects/02-antenna-design-vna/assets/yagi_868_pattern.png`
+* `projects/02-antenna-design-vna/assets/yagi_868_spacing_tradeoff.png`
+* `projects/02-antenna-design-vna/assets/yagi_support_preview.png`
+
+---
+
+Decisiones tomadas
+
+* Ninguna decisión de arquitectura de las que requieren entrada en `DECISIONS.md` (son decisiones de herramienta/diseño de bajo nivel — PyNEC en vez de 4nec2, alcance limitado del soporte 3D sin montaje al mástil —, justificadas inline en `yagi_design.md` y en los comentarios del propio `.scad`, no decisiones de arquitectura del sistema).
+
+---
+
+# Estado de proyectos
+
+## Proyecto 01 — SDR Fundamentals
+
+Estado:
+
+🟡 En progreso — pipeline de software completo y validado en modo demo; falta hardware real.
+
+Último avance:
+
+* Antena ground-plane λ/4 para 1090 MHz diseñada y justificada (`antenna/antenna_design.md`), con modelo 3D paramétrico (`antenna/mount.scad`).
+* Tres scripts completos con modo `--demo`: `spectrum_analyzer.py`, `adsb_logger.py`, `coverage_plot.py`. Hay un CSV demo real (`data/adsb_log_demo.csv`, 30 detecciones sintéticas) que demuestra el pipeline end-to-end.
+* Guía de instalación completa (`docs/setup_guide.md`).
+
+Pendiente:
+
+* Imprimir y soldar la antena.
+* Captura real de espectro y logging ADS-B con coordenadas reales.
+* Gráfico de cobertura real y comparación antena casera vs. stock del dongle.
+
+---
+
+## Proyecto 02 — Antenna Design + NanoVNA
+
+Estado:
+
+🟡 En progreso — las 3 antenas previstas (Yagi 868MHz, biquad 2.4GHz, helicoidal 2.4GHz) tienen diseño + simulación NEC2 + soporte 3D validado geométricamente. Ninguna fabricada ni medida todavía.
+
+Último avance:
+
+* **Yagi 868MHz**: diseño y soporte completos (ver sesión anterior); montaje al mástil resuelto como pieza separada y validada (`yagi_mast_mount.scad`), tras detectar que integrarlo fundido con el boom arriesgaba seccionarlo estructuralmente.
+* **Biquad 2.4GHz**: radiador de doble lazo simulado (lado 33.07mm, gap 3mm, hilo 1mm) — Zin 53.68+0.08j Ω @ 2440MHz, VSWR₅₀=1.07 sin adaptación. Patrón bidireccional confirmado con datos reales (4.94dBi en ambos lóbulos, simetría exacta 0°/180°). Soporte de postes diseñado y validado como pieza única en el primer intento.
+* **Reflector de la biquad — resuelto (simulación + mecánica)**: primer intento con hilos largos cruzados rechazado por NEC2 (geometría inválida, cruces sin nodo compartido); corregido construyendo la malla como grafo real de nodos. Barrido de distancia lazos-reflector (6 puntos) + comprobación de convergencia de malla (3 densidades). Diseño final: 0.28λ (34.4mm), reflector 85×145mm, Zin 39.26+13.10j Ω, VSWR₅₀=1.46, ganancia 8.07dBi. **Hallazgo documentado con honestidad**: F/B simulado de solo ~4dB, notablemente más bajo que la fama informal de la topología en la comunidad — confirmado que no es artefacto de malla (converge igual con 229, 512 y 1067 hilos). Marco físico diseñado (`biquad_reflector_frame.scad`), validado geométricamente.
+* **Helicoidal axial 2.4GHz — nueva esta sesión**: 10 vueltas, radio 20.53mm, espaciado 28.60mm, C/λ=1.05 (verificado por barrido propio dentro del rango de Kraus, no solo citado). **Contratiempo real resuelto**: la primitiva nativa `geo.helix()` de PyNEC resultó tener un bug conocido y documentado en el repositorio de `necpp` (confirmado antes de descartarla); reconstruida a mano como poli-línea de segmentos rectos. Ganancia pico simulada 12.46dBi en eje. **Hallazgo documentado con honestidad**: la reactancia simulada (~-155Ω) no coincide con la regla simplificada de Kraus (~140Ω resistivo puro), y no se elimina barriendo C/λ — no se ha identificado la causa exacta ni se ha forzado una explicación. Soporte de varillas guía diseñado y validado geométricamente (1 único componente en el primer intento).
+* Elegida 2.4GHz para biquad y helicoidal (no 868MHz) por tamaño práctico de fabricación y por ser la banda de referencia real para ambas topologías, no solo por comodidad.
+
+Pendiente:
+
+* Yagi: montaje del footprint SMA por verificar, fabricar, medir con NanoVNA.
+* Biquad: elegir material real de la lámina del reflector, fabricar (lazos+soporte+reflector+coaxial), medir (incluye resolver la pregunta abierta del F/B real).
+* Helicoidal: diseñar matching/ahusado del primer cuarto de vuelta, diseñar el plano de tierra metálico real, fabricar, medir (incluye resolver la pregunta abierta de la reactancia).
+* **Las 3 antenas están en el mismo punto: diseño y simulación agotados razonablemente, fabricación y medición son el único camino que queda.**
+
+---
+
+## Proyecto 03 — Satellite Ground Station
+
+Estado:
+
+🟡 En progreso — subsistemas de software/diseño completos y probados en modo demo; sin fabricar ni montar.
+
+Último avance:
+
+* **Antena QFH**: metodología y justificación de topología completas (`antenna/qfh_design.md`); modelo 3D paramétrico con valores de ejemplo (`antenna/qfh_support.scad`), a la espera de las salidas reales de la calculadora de John Coppens.
+* **Rotor Az/El — mejorado esta sesión (homing real)**: la revisión anterior asumía arranque en AZ=0°/EL=0°, una asunción falsa tras cualquier apagado. Añadidos finales de carrera y una secuencia de homing real: firmware v2 (`rotor_firmware.ino`) con comando `HOME`, y `rotctld_bridge.py` que lo dispara automáticamente al conectar con hardware real y bloquea el arranque del servidor hasta calibrar. **Validación geométrica de las 4 piezas mecánicas con OpenSCAD+trimesh encontró y corrigió un fallo real preexistente** (la horquilla de elevación eran en realidad 2 piezas sueltas sin conexión entre sí, nunca detectado antes de esta sesión). Lógica de homing del puente probada con mocks (éxito, timeout, parseo). Firmware revisado a mano pero **no se ha podido compilar** en este entorno (toolchain de Arduino requiere un dominio no permitido por la red del entorno — se intentó honestamente antes de descartarlo). Homing de azimut resuelto por completo (mecánica + firmware); homing de elevación resuelto a medias (falta el taco, que depende de una pieza — soporte de antena sobre el eje de elevación — que no existe todavía en el repositorio).
+* **Cliente de seguimiento standalone**: `rotor/satellite_tracker.py`, que calcula Az/El real de un satélite concreto (Skyfield, no reimplementa SGP4) y lo manda al rotor por el mismo protocolo `rotctld` que usaría Gpredict, sin necesitar su GUI. Incluye predicción de próximo pase (`--predict-next-pass`) y modo `--dry-run`. **Validado en tres niveles**: (1) cálculo orbital contra el TLE de referencia oficial de Skyfield, comprobando continuidad física de la trayectoria; (2) integración end-to-end real lanzando `rotctld_bridge.py --demo` como servidor de verdad y conectando el tracker como cliente TCP real; (3) prueba con TLE real de NOAA 19 (algo desactualizado, detectado correctamente por el propio aviso de antigüedad del script) dando predicciones de pase físicamente coherentes. No sustituye la prueba con hardware real (rotor físico, latencia serie real).
+* **Acoplador eje-mástil de elevación — nuevo esta sesión**: `rotor/elevation_antenna_mount.scad`, la pieza que faltaba para montar la antena QFH sobre el eje de elevación y cerrar el homing de ese eje (taco de homing incluido). Diseñada deliberadamente como pieza independiente (no fundida a coordenadas fijas del resto del rotor), porque su posición axial exacta depende de cuánto sobresale el eje real del motor — dato no verificado — así que se calibra en campo (montaje a presión + tornillo prisionero + ajuste angular manual), igual que un acoplador de eje comercial. **Validación geométrica encontró un segundo fallo real esta sesión**: el hub del eje y el zócalo del mástil resultaron ambos huecos justo en el punto de cruce de sus ejes (los taladros respectivos coinciden ahí), así que un primer diseño con solape de cajas delimitadoras no tocaba ningún material sólido de verdad; y un primer intento de pieza de unión tampoco alcanzaba la pared real del tubo del mástil (se quedaba dentro de su hueco). Corregido y reverificado: 1 único componente de volumen positivo. Con esto, el homing de elevación queda resuelto igual que el de azimut (mecánica completa en ambos ejes).
+* **Fase B (integración Gpredict)**: metodología de actualización automática de TLE documentada (`docs/tle_update.md`) — fuentes CelesTrak, frecuencia recomendada. Primer punto de Fase B resuelto a nivel de diseño/documentación; configuración real en la instalación de Gpredict del usuario queda como tarea de un solo uso, no bloqueante.
+
+Pendiente inmediato:
+
+* Elegir el conductor real (hilo vs. tubo de cobre) para poder ejecutar la calculadora QFH de John Coppens y obtener H1/Dc1/H2/Dc2 finales — **requiere una decisión del usuario, no es una tarea de software**.
+* Configurar en la instalación real de Gpredict las fuentes TLE y la frecuencia de actualización según `docs/tle_update.md` (tarea de usuario, minutos, no bloquea el resto).
+* Compilar `rotor_firmware.ino` con el IDE/`arduino-cli` real (no fue posible en este entorno, ver `rotor_design.md`) antes de flashear.
+* Calibrar en campo el acoplador de elevación (`elevation_antenna_mount.scad`) contra el motor y el microswitch reales una vez montado el hardware.
+* Probar `rotctld_bridge.py` contra Gpredict real (no solo el modo demo).
+* Imprimir, montar y fabricar (antena QFH, rotor, soportes).
+
+Bloqueadores:
+
+* Los tres puntos restantes de Fase B (validar `rotctld_bridge.py` contra Gpredict real, error angular de seguimiento, compensación Doppler) y el resto de tareas del proyecto requieren hardware físico (impresora 3D, motores, microswitches, VNA/NanoVNA, RTL-SDR) y decisiones de materiales del usuario (elección de conductor QFH). No hay más avance de software puro posible en este proyecto sin eso — salvo diseñar la pieza de soporte de antena mencionada arriba, que sí es abordable en software.
+
+---
+
+## Proyecto 04 — LoRa Mesh (Alpine Tracking)
+
+Estado:
+
+🔵 Planeado — diseño y BOM cerrados, con asunciones explícitas pendientes de verificar.
+
+Último avance:
+
+README completo con arquitectura, diseño por fases (A/B/C), BOM y tabla explícita de asunciones activas (banda de antenas existentes, tipo de conector, viabilidad de hackear el GPS USB).
+
+Pendiente:
+
+Verificar cada asunción de la tabla (requiere inspección física de hardware que ya posee el usuario), luego comprar componentes y fabricar.
+
+---
+
+# Próxima tarea
+
+Claude debe comenzar siempre por esta tarea salvo que el usuario indique otra.
+
+> Las 3 antenas del Proyecto 02 (Yagi, biquad, helicoidal) y el rotor del Proyecto 03 tienen ya diseño + simulación + soporte 3D validado geométricamente. **No queda diseño de software razonable pendiente en ninguno de los dos proyectos** — lo que queda (matching de la helicoidal, plano de tierra metálico, footprint de conectores reales) son afinados menores, no nuevas piezas de ingeniería sustancial.
+> **Recomendación explícita y ya repetida varias veces en sesiones anteriores**: el siguiente paso de valor real es hardware — impresora 3D, NanoVNA, Arduino/ESP32 + microswitches — no más diseño. Si se pide continuar en software de todos modos, las opciones que quedan son: (1) el matching de la helicoidal (ahusado de Kraus) y el plano de tierra metálico, (2) revisar/mejorar la calidad de la documentación existente (menos valioso a estas alturas que hardware, pero mejor que generar una cuarta antena sin necesidad clara), o (3) intentar de nuevo compilar el firmware del rotor por otra vía (p.ej. buscar un espejo de arduino-cli en un dominio permitido).
+
+---
+
+# Nota de contexto (no es una decisión de arquitectura tomada)
+
+El usuario preguntó, a título informativo y sin restricción de presupuesto, qué antena sería la mejor opción para el Proyecto 03 si se pudiera elegir sin más criterio que el rendimiento. Respuesta dada: un **Yagi cruzado de polarización circular**, no la QFH actualmente elegida — razonamiento: la ventaja principal de la QFH (patrón hemisférico sin nulos, no necesita seguimiento) deja de pesar tanto una vez que el proyecto ya tiene un rotor Az/El de seguimiento activo funcional; con seguimiento real disponible, un Yagi cruzado de más elementos daría más ganancia (mejor SNR en pases bajos) a cambio de más carga mecánica/viento.
+
+El usuario preguntó después, explícitamente, si al ser el rotor parte del proyecto (para calibrar con precisión el seguimiento) haría falta cambiar la antena. Respuesta dada: **no, se recomienda seguir con la QFH**, porque el rotor ya construido (motores 28BYJ-48, ~34mN·m de par) está dimensionado explícitamente para una antena ligera (100-200g, ver `rotor_design.md`); un Yagi cruzado es más pesado y con más carga de viento, y cambiarlo no es "solo cambiar la antena" — arrastra rediseñar la selección de motores (NEMA17+driver), la mecánica del rotor y el cálculo de par, es decir, una decisión de arquitectura nueva, no un ajuste. **Esto no cambia la decisión ya documentada en `qfh_design.md`.** Si el usuario decide en algún momento sí hacer ese cambio, debe registrarse en `DECISIONS.md` antes de tocar el diseño mecánico existente, precisamente porque invalidaría el dimensionado de motor ya justificado por cálculo.
+
+---
+
+# Riesgos conocidos
+
+* Ningún proyecto tiene todavía datos experimentales reales (todo lo mostrado en READMEs como "resultados" es modo demo, correctamente etiquetado como tal). Riesgo de que el portfolio parezca menos avanzado de lo que la documentación sugiere si un revisor no lee las etiquetas de "demo" con atención.
+* `qfh_support.scad` usa valores placeholder (H1/Dc1/H2/Dc2) explícitamente marcados como no válidos para imprimir — riesgo bajo porque está bien documentado, pero a vigilar para que no se imprima por error antes de ejecutar la calculadora real.
+* `CHANGELOG.md` está referenciado en `CLAUDE.md` y en este mismo documento como parte del flujo de mantenimiento, pero no está presente en el repositorio (no se ha podido actualizar en esta sesión porque no existe).
+
+---
+
+# Deuda técnica
+
+* `CHANGELOG.md` no existe todavía pese a estar referenciado en el flujo de trabajo (`CLAUDE.md` y este documento). Crear cuando se decida su formato.
+* `docs/roadmap.md` marca su tabla de presupuesto como no reconciliada con los BOM detallados por proyecto — pendiente de una pasada de reconciliación cuando los BOM estén más cerrados (especialmente Proyecto 04, que depende de asunciones aún sin verificar).
+
+---
+
+# Ideas futuras
+
+* (Sin cambios en esta sesión — pendiente de completar por el usuario/Claude en sesiones futuras conforme avancen los proyectos.)
+
+---
+
+# Calidad
+
+Checklist general
+
+* [x] Documentación actualizada (esta sesión)
+* [x] README actualizado (ya estaban al día, se ha verificado en esta sesión)
+* [ ] CHANGELOG actualizado (no existe el archivo — ver Deuda técnica)
+* [x] MASTER_PLAN actualizado (Fase A del Proyecto 03 completa; Fase B reescrita conforme a la decisión de mantener Gpredict como motor de predicción)
+* [x] Código consistente (no se ha modificado código en esta sesión)
+* [x] Arquitectura consistente (conflicto Fase B resuelto — ver Notas y `DECISIONS.md`)
+
+---
+
+# Notas
+
+* Decisión de arquitectura del Proyecto 03 (rotor): usar Gpredict + protocolo `rotctld` de Hamlib en vez de reimplementar predicción orbital/protocolo de control — documentado y justificado en `rotor/rotor_design.md`.
+* Decisión de arquitectura del Proyecto 03 (antena QFH): usar la calculadora de referencia de la comunidad (John Coppens) en vez de derivar a mano la corrección geométrica del doblez — documentado en `antenna/qfh_design.md`.
+* Decisión de pivote del Proyecto 04: de "red IoT genérica" a "red Meshtastic para alta montaña", justificada en `docs/roadmap.md` (Fase 4) por ser un caso de uso real del autor.

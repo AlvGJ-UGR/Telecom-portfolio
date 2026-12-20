@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  project-01-demo:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/01-sdr-fundamentals
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Spectrum analyzer (demo)
+        run: python3 src/spectrum_analyzer.py --demo --output /tmp/spectrum_demo.png
+      - name: ADS-B logger (demo)
+        run: python3 src/adsb_logger.py --demo --lat 40.4168 --lon -3.7038 --duration 5 --csv-out /tmp/adsb_log_demo.csv
+      - name: Coverage plot
+        run: python3 src/coverage_plot.py --csv /tmp/adsb_log_demo.csv --output /tmp/coverage_demo.png
+      - name: Outputs not empty
+        run: test -s /tmp/spectrum_demo.png && test -s /tmp/adsb_log_demo.csv && test -s /tmp/coverage_demo.png
+
+  project-03-bridge-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/03-satellite-ground-station/rotor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: rotctld bridge tests (no hardware)
+        run: python3 -m unittest discover -s tests -v
+
+  project-04-link-budget:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/04-alpine-mesh-tracking
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install matplotlib numpy
+      - run: python3 -m unittest discover -s tests -v
+      - run: python3 src/link_budget.py --plot /tmp/link_budget.png && test -s /tmp/link_budget.png
