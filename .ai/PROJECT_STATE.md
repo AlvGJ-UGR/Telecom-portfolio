@@ -117,11 +117,14 @@ Estado:
 Último avance:
 
 * Antena ground-plane λ/4 para 1090 MHz diseñada y justificada (`antenna/antenna_design.md`), con modelo 3D paramétrico (`antenna/mount.scad`).
-* Tres scripts completos con modo `--demo`: `spectrum_analyzer.py`, `adsb_logger.py`, `coverage_plot.py`. Hay un CSV demo real (`data/adsb_log_demo.csv`, 30 detecciones sintéticas) que demuestra el pipeline end-to-end.
+* Cuatro scripts completos con modo `--demo`: `spectrum_analyzer.py` (Welch, PSD, 11 tests), `waterfall.py` (tiempo-frecuencia con PSD de Welch, colormap configurable, 13 tests), `adsb_logger.py` (CSV con Haversine+bearing, 9 tests), `adsb_map.py` (matplotlib + folium, aviones coloreados por altitud, 14 tests).
+* Hay un CSV demo real (`data/adsb_log_demo.csv`, 30 detecciones sintéticas) que demuestra el pipeline end-to-end.
 * Guía de instalación completa (`docs/setup_guide.md`).
 
 Pendiente:
 
+* Estadísticas — análisis y visualización de datos de logging (distribuciones, métricas de cobertura, etc.).
+* Documentación — completar la memoria técnica del Proyecto 01.
 * Imprimir y soldar la antena.
 * Captura real de espectro y logging ADS-B con coordenadas reales.
 * Gráfico de cobertura real y comparación antena casera vs. stock del dongle.

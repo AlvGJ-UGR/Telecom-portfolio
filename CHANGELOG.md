@@ -252,6 +252,15 @@ Nuevo modulo:
 * `projects/03/rotor/kinematics.py`: cinematica del rotor — calculo de pasos entre posiciones Az/El, duracion estimada, camino mas corto en AZ, validacion (25 tests OK).
 * `projects/03/rotor/tests/test_kinematics.py`.
 
+## 2026-12-20 (b)
+
+Nuevo modulo:
+
+* `projects/01/sdr-fundamentals/src/waterfall.py`: visualizacion tiempo-frecuencia con PSD de Welch, colormap configurable, rango dinamico (13 tests OK).
+* `projects/01/sdr-fundamentals/tests/test_waterfall.py`.
+* `projects/01/sdr-fundamentals/src/adsb_map.py`: mapa ADS-B con matplotlib (estilos default/satellite/terrain) + folium (HTML interactivo con popups) (14 tests OK).
+* `projects/01/sdr-fundamentals/tests/test_adsb_map.py`.
+
 Inicializacion:
 
 * Repositorio no era Git — creado, commit inicial de todo el contenido.
