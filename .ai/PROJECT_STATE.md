@@ -47,18 +47,16 @@ Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos d
 
 Fecha:
 
-2026-10-10
+2026-12-21
 
 ---
 
 Trabajo realizado
 
-* Web GitHub Pages (`docs/`) evolucionada: fondo gris oscuro, Inter, acento verde único, casos de estudio por proyecto, visualizaciones RF (regla de espectro log, waterfall sintético, Smith), animaciones ligeras con `prefers-reduced-motion`.
-* README principal reescrito (ES + `README.en.md`), `LICENSE` (MIT) y CI (`.github/workflows/ci.yml`, ejecuta los scripts del Proyecto 01 en `--demo`; verificado en local).
-* Proyecto 01: documentación ampliada (`setup_guide.md`, `antenna_design.md`, scripts completos, CSV demo). Proyecto 04: README completo con tabla de supuestos.
-* Creados `docs/roadmap.md` y `projects/03-satellite-ground-station/docs/rotctld_protocol_notes.md` (enlazados desde los README).
-* Hélice 2.4 GHz: probada primera vuelta ahusada (`sim/helix_24_tapered_nec2.py`); Zin no converge con el mallado, así que no se declara adaptación (ganancia sí converge: ≈12.5–12.7 dBi uniforme, ≈14.0–14.2 dBi ahusada). Adaptación pendiente de NanoVNA.
-* Proyecto 03: 11 tests sin hardware del puente `rotctld` (`rotor/tests/`); el puente cierra sesión con `q`. Proyecto 04: `src/link_budget.py` (presupuesto de enlace teórico con horizonte radio, Fresnel, airtime) + 9 tests + gráfica. CI con jobs para Proyectos 01, 03 y 04. Web: hallazgo de la hélice y gráfica de enlace añadidos.
+* Proyecto 01: documentación completa — memoria técnica (`docs/technical_memo.md`) con fundamentos teóricos (SDR, ADS-B, Welch, Haversine, ground-plane), arquitectura, análisis de resultados, conclusiones y trabajo futuro. README actualizado con enlace a la memoria.
+* Proyecto 01: código completo validado con 100 tests (spectrum_analyzer 11, waterfall 13, adsb_logger 9, adsb_map 14, adsb_stats 15).
+* Proyecto 03: `kinematics.py` (25 tests), `satellite_map.py` (23 tests) — cálculo orbital y visualización sin hardware.
+* MASTER_PLAN.md, PROJECT_STATE.md, CHANGELOG.md actualizados tras cada módulo.
 * Sin mediciones reales: todo sigue siendo diseño/simulación/demo.
 
 README raíz y `docs/README.md` ya alineados con la realidad del repo.
@@ -121,11 +119,11 @@ Estado:
 * **estadísticas ADS-B — nuevo**: `adsb_stats.py` (15 tests OK) — analisis de logs con 3 modos de salida (consola texto, HTML interactivo con jinja2, PNG con 6 graficos matplotlib). Incluye: distribucion por altitud (9 bandas), rango (6 bandas), cuadrante (8 sectores), top 10 aeronaves, estadisticas descriptivas (min/max/mediana/media/desv). Demo con 500 aviones sinteticos (distribucion lognormal de altitud).
 * Hay un CSV demo real (`data/adsb_log_demo.csv`, 30 detecciones sintéticas) que demuestra el pipeline end-to-end.
 * Guía de instalación completa (`docs/setup_guide.md`).
+* **Memoria técnica completa** (`docs/technical_memo.md`, 2026-12-21) — fundamentos teóricos (SDR, ADS-B, Welch, Haversine, ground-plane λ/4), arquitectura del sistema, diseño de hardware (antena RTL-SDR, dump1090), especificaciones de cada módulo de software (spectrum_analyzer, waterfall, adsb_logger, adsb_map, adsb_stats), resultados de validación demo, conclusiones (logros, limitaciones, lecciones), trabajo futuro y referencias bibliográficas.
 
 Pendiente:
 
 * Estadísticas — análisis y visualización de datos de logging (distribuciones, métricas de cobertura, etc.).
-* Documentación — completar la memoria técnica del Proyecto 01.
 * Imprimir y soldar la antena.
 * Captura real de espectro y logging ADS-B con coordenadas reales.
 * Gráfico de cobertura real y comparación antena casera vs. stock del dongle.
@@ -169,6 +167,7 @@ Estado:
 * **Acoplador eje-mástil de elevación — nuevo esta sesión**: `rotor/elevation_antenna_mount.scad`, la pieza que faltaba para montar la antena QFH sobre el eje de elevación y cerrar el homing de ese eje (taco de homing incluido). Diseñada deliberadamente como pieza independiente (no fundida a coordenadas fijas del resto del rotor), porque su posición axial exacta depende de cuánto sobresale el eje real del motor — dato no verificado — así que se calibra en campo (montaje a presión + tornillo prisionero + ajuste angular manual), igual que un acoplador de eje comercial. **Validación geométrica encontró un segundo fallo real esta sesión**: el hub del eje y el zócalo del mástil resultaron ambos huecos justo en el punto de cruce de sus ejes (los taladros respectivos coinciden ahí), así que un primer diseño con solape de cajas delimitadoras no tocaba ningún material sólido de verdad; y un primer intento de pieza de unión tampoco alcanzaba la pared real del tubo del mástil (se quedaba dentro de su hueco). Corregido y reverificado: 1 único componente de volumen positivo. Con esto, el homing de elevación queda resuelto igual que el de azimut (mecánica completa en ambos ejes).
 * **Fase B (integración Gpredict)**: metodología de actualización automática de TLE documentada (`docs/tle_update.md`) — fuentes CelesTrak, frecuencia recomendada. Primer punto de Fase B resuelto a nivel de diseño/documentación; configuración real en la instalación de Gpredict del usuario queda como tarea de un solo uso, no bloqueante.
 * **Cinemática del rotor — nuevo**: `rotor/kinematics.py` (25 tests, todos OK) — cálculo de pasos entre posiciones Az/El, duración estimada, estrategia de camino más corto en azimut (evita girar 359° cuando basta con 1° en sentido contrario), validación de rangos con `ValueError`, warnings de movimientos problemáticos. CLI demo integrada. **No requiere hardware**: todo es cálculo matemático puro.
+* **Visualización de satélite sobre mapa — nuevo**: `rotor/satellite_map.py` (23 tests OK) — ground track matplotlib/folium, circulo de cobertura, detección de pases. Soporta TLE real (skyfield) o demo LEO (ISS-like, 408 km). **No requiere hardware**: todo es cálculo orbital + visualización.
 
 Pendiente inmediato:
 

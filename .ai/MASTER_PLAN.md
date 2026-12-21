@@ -103,7 +103,7 @@ Software PC
 
 * [ ] GUI
 * [x] seguimiento automático — cliente `rotctld` standalone (`rotor/satellite_tracker.py`), con predicción de próximo pase, validado end-to-end contra el bridge en modo demo y con datos reales de NOAA 19
-* [ ] visualización satélite
+* [ ] visualización satélite — `rotor/satellite_map.py` (ground track matplotlib/folium, cobertura, deteccion pases, 23 tests OK)
 * [ ] logs
 * [ ] configuración
 
@@ -208,7 +208,7 @@ Documentación
 * [x] ADS-B — `adsb_logger.py` (CSV con Haversine + bearing, demo sintético, 9 tests OK)
 * [x] mapas — `adsb_map.py` (matplotlib + folium, aviones coloreados por altitud, 14 tests OK)
 * [x] estadísticas — `adsb_stats.py` (distribuciones alt/rango/cuadrante, top aeronaves, HTML/PNG, 15 tests OK)
-* [ ] documentación
+* [x] documentación — memoria técnica con fundamentos teóricos (SDR, ADS-B, Welch, Haversine), arquitectura, análisis de resultados y trabajo futuro
 
 ---
 

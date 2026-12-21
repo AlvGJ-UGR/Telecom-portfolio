@@ -46,6 +46,8 @@ Ground-plane de cuarto de onda para 1090 MHz — elegida sobre un colineal de fa
 
 Los tres scripts incluyen un **modo `--demo`** (datos sintéticos deterministas, semilla fija) que permite probar y validar todo el pipeline sin tener el hardware conectado. Las gráficas de abajo son la salida real de ese modo demo, generada en esta sesión — no capturas de pantalla ni mockups.
 
+📖 **Memoria técnica completa**: [`docs/technical_memo.md`](docs/technical_memo.md) — fundamentos teóricos (SDR, ADS-B, Welch, Haversine, ground-plane), arquitectura, análisis de resultados, conclusiones y trabajo futuro.
+
 Guía completa de instalación (drivers, udev, dump1090, entorno Python): [`docs/setup_guide.md`](docs/setup_guide.md)
 
 ## Resultados
@@ -66,6 +68,7 @@ Guía completa de instalación (drivers, udev, dump1090, entorno Python): [`docs
 - [x] Modelo 3D paramétrico del soporte, renderizado y verificado
 - [x] Pipeline de software completo, validado en modo demo (3 scripts + datos de ejemplo)
 - [x] Guía de instalación completa y reproducible
+- [x] Memoria técnica completa con fundamentos teóricos, arquitectura, análisis y conclusiones
 - [ ] Adquirir el RTL-SDR Blog v3 (pendiente, ver `.ai/PROJECT_STATE.md`)
 - [ ] Imprimir y soldar la antena
 - [ ] Captura real de espectro y logging ADS-B con coordenadas reales

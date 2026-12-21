@@ -263,6 +263,29 @@ Nuevo modulo:
 * `projects/01/sdr-fundamentals/src/adsb_stats.py`: analisis de logs ADS-B — distribuciones alt/rango/cuadrante, top aeronaves, HTML/PNG (15 tests OK).
 * `projects/01/sdr-fundamentals/tests/test_adsb_stats.py`.
 
+---
+
+## 2026-12-21
+
+Nuevo archivo:
+
+* `projects/01-sdr-fundamentals/docs/technical_memo.md` — memoria técnica completa del Proyecto 01 con:
+  - Fundamentos teóricos: SDR (RTL-SDR Blog v3), ADS-B (protocolo Mode S Extended Squitter, DF-17, GMSK), método de Welch para PSD, geometría esférica (Haversine + bearing), horizonte radioeléctrico, waterfall (espectrograma).
+  - Arquitectura del sistema: diagrama de bloques, pipeline de datos, diseño modular de 6 componentes.
+  - Hardware: antena ground-plane λ/4 para 1090 MHz (cálculos de longitud, ganancia, patrón de radiación), especificaciones RTL-SDR, dump1090.
+  - Software: especificaciones detalladas de cada módulo (parámetros, validación).
+  - Resultados demo: espectro PSD, cobertura polar, waterfall, mapa ADS-B, estadísticas.
+  - Conclusiones: logros (100 tests, pipeline completo), limitaciones (8-bit, sin hardware), lecciones.
+  - Trabajo futuro: hardware pendiente, mejoras de software, calibración, filtros adaptativos.
+  - Referencias bibliográficas (8 fuentes académicas/técnicas).
+
+Modificado:
+
+* `projects/01-sdr-fundamentals/README.md` — enlace a memoria técnica, checklist documentación marcada.
+* `.ai/MASTER_PLAN.md` — Proyecto 01 documentación marcada como completada.
+* `.ai/PROJECT_STATE.md` — estado del Proyecto 01 actualizado, "pendiente: documentación" eliminado.
+* `CHANGELOG.md` — entrada de 2026-12-21 añadida.
+
 Inicializacion:
 
 * Repositorio no era Git — creado, commit inicial de todo el contenido.
