@@ -118,6 +118,7 @@ Estado:
 
 * Antena ground-plane λ/4 para 1090 MHz diseñada y justificada (`antenna/antenna_design.md`), con modelo 3D paramétrico (`antenna/mount.scad`).
 * Cuatro scripts completos con modo `--demo`: `spectrum_analyzer.py` (Welch, PSD, 11 tests), `waterfall.py` (tiempo-frecuencia con PSD de Welch, colormap configurable, 13 tests), `adsb_logger.py` (CSV con Haversine+bearing, 9 tests), `adsb_map.py` (matplotlib + folium, aviones coloreados por altitud, 14 tests).
+* **estadísticas ADS-B — nuevo**: `adsb_stats.py` (15 tests OK) — analisis de logs con 3 modos de salida (consola texto, HTML interactivo con jinja2, PNG con 6 graficos matplotlib). Incluye: distribucion por altitud (9 bandas), rango (6 bandas), cuadrante (8 sectores), top 10 aeronaves, estadisticas descriptivas (min/max/mediana/media/desv). Demo con 500 aviones sinteticos (distribucion lognormal de altitud).
 * Hay un CSV demo real (`data/adsb_log_demo.csv`, 30 detecciones sintéticas) que demuestra el pipeline end-to-end.
 * Guía de instalación completa (`docs/setup_guide.md`).
 

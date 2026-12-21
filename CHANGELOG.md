@@ -260,6 +260,8 @@ Nuevo modulo:
 * `projects/01/sdr-fundamentals/tests/test_waterfall.py`.
 * `projects/01/sdr-fundamentals/src/adsb_map.py`: mapa ADS-B con matplotlib (estilos default/satellite/terrain) + folium (HTML interactivo con popups) (14 tests OK).
 * `projects/01/sdr-fundamentals/tests/test_adsb_map.py`.
+* `projects/01/sdr-fundamentals/src/adsb_stats.py`: analisis de logs ADS-B — distribuciones alt/rango/cuadrante, top aeronaves, HTML/PNG (15 tests OK).
+* `projects/01/sdr-fundamentals/tests/test_adsb_stats.py`.
 
 Inicializacion:
 

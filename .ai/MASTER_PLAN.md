@@ -207,7 +207,7 @@ Documentación
 * [x] waterfall — `waterfall.py` (tiempo-frecuencia con PSD de Welch, colormap configurable, 13 tests OK)
 * [x] ADS-B — `adsb_logger.py` (CSV con Haversine + bearing, demo sintético, 9 tests OK)
 * [x] mapas — `adsb_map.py` (matplotlib + folium, aviones coloreados por altitud, 14 tests OK)
-* [ ] estadísticas
+* [x] estadísticas — `adsb_stats.py` (distribuciones alt/rango/cuadrante, top aeronaves, HTML/PNG, 15 tests OK)
 * [ ] documentación
 
 ---
