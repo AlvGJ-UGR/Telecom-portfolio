@@ -4,6 +4,40 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
+## 2026-12-22
+
+Añadido:
+
+* `projects/03-satellite-ground-station/gui/` — **GUI completa para la estación terrena de satélites** (Fase F del MASTER_PLAN):
+  * `tle_manager.py` — gestión TLE: parseo, biblioteca, satélites demo, propiedades derivadas (altitude, period, semi-major axis)
+  * `rotctld_client.py` — cliente TCP para el protocolo rotctld (Hamlib) + simulador MockRotor
+  * `skyfield_tracker.py` — tracker orbital con Skyfield (SGP4): posición Az/El/distancia, predicción de pases, corrección Doppler
+  * `gui.py` — interfaz Tkinter + matplotlib: selección TLE, tracking en tiempo real, control rotor, visualización Az/El
+  * `__init__.py` — exports del paquete con lazy loading PEP 562 para constantes y parse_args
+  * Tests completos: 61 tests OK (test_tle_manager, test_skyfield_tracker, test_gui, test_rotctld_client)
+  * `.venv` — entorno virtual con skyfield 1.55, matplotlib, pytest, hypothesis
+
+Corregido:
+
+* Bugs de parseo TLE en `tle_manager.py`: epoch (columnas [18:20] y [20:32]), mean_motion ([52:63] no [53:63]), fórmula de semi-major axis (división por 86400 no 60)
+* Compatibilidad skyfield 1.55: `Time.utc` es CalendarTuple (no atributos utc_year), `EarthSatellite` no expone `.line1`/`.line2` (TLEs se pasan al constructor de SkyfieldTracker)
+* Imports en tests: patrón `sys.path.insert(0, ...)` para directorio con guiones en el nombre
+* `gui.py`: `args.sdr_freq_hz` → `args.sdr_freq` (argparse convierte `--sdr-freq` a `sdr_freq`)
+* `gui.py`: `--demo` ahora es True por defecto (coherente con la UX documentada), añadido `--no-demo` para desactivar explícitamente
+* `tle_manager.py`: `demo_satellites()` era `@staticmethod` pero usaba `cls()` — corregido a `TLELibrary()`
+* `test_skyfield_tracker.py`: imports de `Observer` dentro de los métodos de test (no a nivel de clase)
+* `gui/__init__.py`: añadidos lazy exports PEP 562 (`__getattr__`, `__dir__`) para constantes y `parse_args` desde `gui.gui` sin forzar import de tkinter
+
+Modificado:
+
+* `.ai/MASTER_PLAN.md` — Fase F: GUI marcada como completada
+* `.ai/PROJECT_STATE.md` — sesión 2026-12-22 actualizada con el trabajo de la GUI
+* `CHANGELOG.md`
+
+**Balance de la sesión**: Proyecto 03 avanza de "sin GUI" a "GUI completa y testada". Los siguientes pasos de valor real son hardware (ESP32, motores, RTL-SDR) y validación experimental, no más código.
+
+---
+
 ## 2026-07-04 (f)
 
 Añadido:

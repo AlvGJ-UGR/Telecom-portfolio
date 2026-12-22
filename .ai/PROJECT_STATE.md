@@ -47,12 +47,14 @@ Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos d
 
 Fecha:
 
-2026-12-21
+2026-12-22
 
 ---
 
 Trabajo realizado
 
+* Proyecto 03: **GUI completa implementada** (Fase F) — aplicación Tkinter + matplotlib con gestión TLE, predicción de pases, seguimiento Az/El en tiempo real, corrección Doppler, control de rotor (demo/real). 61 tests OK.
+* Proyecto 03: corregidos bugs de parseo TLE (epoch, mean_motion, semi-major axis), compatibilidad skyfield 1.55 (Time.utc CalendarTuple, EarthSatellite sin line1/line2), imports en tests, y lazy exports PEP 562 en `gui/__init__.py`.
 * Proyecto 01: documentación completa — memoria técnica (`docs/technical_memo.md`) con fundamentos teóricos (SDR, ADS-B, Welch, Haversine, ground-plane), arquitectura, análisis de resultados, conclusiones y trabajo futuro. README actualizado con enlace a la memoria.
 * Proyecto 01: código completo validado con 100 tests (spectrum_analyzer 11, waterfall 13, adsb_logger 9, adsb_map 14, adsb_stats 15).
 * Proyecto 03: `kinematics.py` (25 tests), `satellite_map.py` (23 tests) — cálculo orbital y visualización sin hardware.
