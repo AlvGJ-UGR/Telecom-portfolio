@@ -55,9 +55,17 @@ except ImportError:
 
 from skyfield.api import load, wgs84, EarthSatellite
 
-from .tle_manager import TLE, TLELibrary, get_demo_satellites
-from .rotctld_client import RotctldClient, MockRotor, RotorState
-from .skyfield_tracker import SkyfieldTracker, Observer, SatellitePosition, PassEvent
+try:
+    from .tle_manager import TLE, TLELibrary, get_demo_satellites
+    from .rotctld_client import RotctldClient, MockRotor, RotorState
+    from .skyfield_tracker import SkyfieldTracker, Observer, SatellitePosition, PassEvent
+except ImportError:
+    # Ejecucion directa (python3 gui.py): no hay paquete padre,
+    # se usan imports absolutos con el directorio del script en sys.path
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from tle_manager import TLE, TLELibrary, get_demo_satellites
+    from rotctld_client import RotctldClient, MockRotor, RotorState
+    from skyfield_tracker import SkyfieldTracker, Observer, SatellitePosition, PassEvent
 
 
 # --- Constantes de la aplicacion ---
@@ -81,7 +89,12 @@ class InfoLabel(ttk.Frame):
     def __init__(self, parent, label_text, value="", font_value=("Courier", 14, "bold")):
         super().__init__(parent)
         ttk.Label(self, text=label_text, font=("Segoe UI", 9)).pack(side=tk.LEFT)
-        ttk.Label(self, text=value, font=font_value).pack(side=tk.LEFT, padx=(10, 0))
+        self._value_label = ttk.Label(self, text=value, font=font_value)
+        self._value_label.pack(side=tk.LEFT, padx=(10, 0))
+
+    def set_value(self, value: str):
+        """Actualiza el valor mostrado."""
+        self._value_label.config(text=value)
 
 
 # --- Widget: grafico embebido ---

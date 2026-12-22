@@ -34,6 +34,13 @@ class TLE:
     mean_motion: float = 0.0
     rev_at_epoch: int = 0
 
+    @property
+    def epoch(self) -> str:
+        """Epoch como cadena legible: 'YYYY/DD.dddddd'."""
+        if self.epoch_year and self.epoch_day:
+            return f"{self.epoch_year}/{self.epoch_day:03.0f}.{self.epoch_day % 1:08.8f}"
+        return "N/A"
+
     def to_dict(self) -> dict:
         return asdict(self)
 
