@@ -6,6 +6,10 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ## 2026-12-23 (sesión 2)
 
+Mejorado:
+
+* `projects/03-satellite-ground-station/gui/gui.py` — **apariencia profesional de la GUI**: detección de fuentes del sistema en tiempo de importación (UI: Cantarell/Fira Sans/Ubuntu; monoespaciada: JetBrains Mono/DejaVu Sans Mono) en sustitución de Segoe UI/Consolas (inexistentes en Linux); Treeview con altura de fila y encabezados pulsables, lista desplegable del combobox en tema oscuro, spinboxes y scrollbars tematizados; relleno de área bajo las curvas de los gráficos; log con etiquetas de severidad (error en rojo, aviso en naranja, éxito en verde) y selección azul; rcParams de matplotlib en tema oscuro; diálogo de TLE manual oscuro y transient. 61 tests OK, ambos entry points verificados (`a06085f`).
+
 Corregido:
 
 * `projects/03-satellite-ground-station/gui/gui.py` — **errores de tiempo de ejecución en GUI**: AttributeError `pos_visible` (widget renombrado en mejoras visuales pero no actualizado en `_update_tracking_display`), TclError `-text` en StatusIndicator (usa set_text/set_color), race condition al cerrar ventana durante tracking (RuntimeError `main thread is not in main loop`). Añadido cierre limpio con protocolo WM_DELETE_WINDOW que detiene el hilo de tracking, wrapper thread-safe para root.after() y centrado de ventana al inicio. 61 tests OK.
