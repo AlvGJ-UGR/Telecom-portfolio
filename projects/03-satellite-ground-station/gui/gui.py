@@ -163,7 +163,7 @@ class TrackingPlot:
 
         self.x_data = []
         self.y_data = []
-        self.line, = self.ax.plot([], [], color=line_color, linewidth=1.5, label="Señal")
+        self.line, = self.ax.plot([], [], color=line_color, linewidth=1.5, label="Signal")
         self.ax.legend(fontsize=7, loc="upper right", facecolor=COLOR_BG_LIGHT,
                        edgecolor=COLOR_FG_MUTED, labelcolor=COLOR_FG)
 
@@ -272,6 +272,10 @@ class SatelliteGroundStationGUI:
         self.root.title(f"{APP_TITLE} v{APP_VERSION}")
         self.root.geometry("1280x850")
         self.root.configure(bg=COLOR_BG)
+        self._center_window()
+
+        # Cierre limpio: detener hilo de tracking antes de destruir
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         # Configurar estilo ttk para tema oscuro
         self._setup_styles()
@@ -284,6 +288,27 @@ class SatelliteGroundStationGUI:
 
         # === Panel inferior: control manual + estado ===
         self._build_bottom_panel()
+
+    def _center_window(self):
+        """Centra la ventana en la pantalla."""
+        self.root.update_idletasks()
+        w = self.root.winfo_width()
+        h = self.root.winfo_height()
+        # geometry ya establecida; usar size solicitado
+        w = 1280
+        h = 850
+        sw = self.root.winfo_screenwidth()
+        sh = self.root.winfo_screenheight()
+        x = (sw - w) // 2
+        y = (sh - h) // 2
+        self.root.geometry(f"{w}x{h}+{x}+{y}")
+
+    def _on_close(self):
+        """Cierre limpio: detiene el tracking y destruye la ventana."""
+        self._stop_event.set()
+        if self.track_thread and self.track_thread.is_alive():
+            self.track_thread.join(timeout=2.0)
+        self.root.destroy()
 
     def _setup_styles(self):
         """Configura los estilos ttk para el tema oscuro."""
@@ -422,9 +447,9 @@ class SatelliteGroundStationGUI:
         self.pos_dist.pack(side=tk.LEFT, padx=(0, 30))
 
         # Indicador de visibilidad
-        self.visible_indicator = StatusIndicator(pos_grid, text="NO VISIBLE",
-                                                  color=COLOR_ERROR)
-        self.visible_indicator.pack(side=tk.RIGHT, padx=10)
+        self.pos_visible = StatusIndicator(pos_grid, text="NO VISIBLE",
+                                            color=COLOR_ERROR)
+        self.pos_visible.pack(side=tk.RIGHT, padx=10)
 
         # Prediccion de pases
         passes_frame = ttk.LabelFrame(left, text="  📅 PRÓXIMOS PASES  ")
@@ -725,10 +750,24 @@ class SatelliteGroundStationGUI:
         self._log("Seguimiento detenido")
 
     def _track_loop(self):
-        """Bucle de seguimiento en hilo separado."""
+        """Bucle de seguimiento en hilo separado.
+
+        Todas las actualizaciones de UI se despachan al hilo principal via
+        root.after(). Si la ventana se cierra durante el seguimiento, las
+        llamadas a root.after() pueden fallar con RuntimeError: en ese caso
+        el hilo termina limpiamente.
+        """
         interval = DEFAULT_TRACK_INTERVAL
         start_time = time.monotonic()
         t0_mono = start_time
+
+        def _post(func, *args):
+            """Encola una funcion en el hilo principal; False si la ventana murio."""
+            try:
+                self.root.after(0, func, *args)
+                return True
+            except RuntimeError:
+                return False
 
         while not self._stop_event.is_set():
             if not self.tracker:
@@ -745,26 +784,30 @@ class SatelliteGroundStationGUI:
                 self.time_history.append(pos.timestamp)
 
                 # Actualizar UI (desde el hilo principal)
-                self.root.after(0, self._update_tracking_display, pos)
-
-                # Actualizar graficos
-                self.root.after(0, self._update_plots, elapsed, pos)
+                if not _post(self._update_tracking_display, pos):
+                    break
+                if not _post(self._update_plots, elapsed, pos):
+                    break
 
                 # Actualizar SDR info
                 if self.sdr_freq_hz > 0:
                     doppler = self.tracker.doppler_shift_hz(self.sdr_freq_hz)
                     corrected = self.tracker.doppler_correction_hz(self.sdr_freq_hz)
-                    self.root.after(0, self._update_sdr_display, doppler, corrected)
+                    if not _post(self._update_sdr_display, doppler, corrected):
+                        break
 
                 # Enviar al rotor si hay conexion
                 if self.client and self.client.state.connected and pos.visible:
-                    self.root.after(0, self._send_to_rotor, pos.az_deg, pos.el_deg)
+                    if not _post(self._send_to_rotor, pos.az_deg, pos.el_deg):
+                        break
 
                 # Esperar intervalo
                 self._stop_event.wait(interval)
 
             except Exception as e:
-                self.root.after(0, lambda msg=f"Error en tracking: {e}": self._log(msg))
+                # Registrar el error solo si la ventana sigue viva
+                if not _post(lambda msg=f"Error en tracking: {e}": self._log(msg)):
+                    break
                 self._stop_event.wait(5)
 
     def _update_tracking_display(self, pos: SatellitePosition):
@@ -773,11 +816,9 @@ class SatelliteGroundStationGUI:
         self.pos_el.config(text=f"El: {pos.el_deg:7.2f}°")
         self.pos_dist.config(text=f"Dist: {pos.distance_km:8.1f} km")
 
-        status_color = "green" if pos.visible else "red"
-        self.pos_visible.config(
-            text=f"Visible: {'SI' if pos.visible else 'NO'}",
-            foreground=status_color,
-        )
+        status_color = COLOR_SUCCESS if pos.visible else COLOR_ERROR
+        self.pos_visible.set_text(f"Visible: {'SI' if pos.visible else 'NO'}")
+        self.pos_visible.set_color(status_color)
 
     def _update_plots(self, elapsed: float, pos: SatellitePosition):
         """Actualiza los graficos (se llama desde el hilo principal)."""
@@ -937,13 +978,6 @@ def main():
     args = parse_args()
 
     root = tk.Tk()
-
-    # Estilo ttk
-    style = ttk.Style()
-    style.theme_use("clam")
-    style.configure("TLabel", font=("Segoe UI", 9))
-    style.configure("TButton", padding=5)
-    style.configure("TEntry", padding=3)
 
     app = SatelliteGroundStationGUI(root, args)
 
