@@ -80,6 +80,42 @@ DEFAULT_TRACK_INTERVAL = 2.0  # segundos entre actualizaciones
 APP_TITLE = "Satellite Ground Station — Proyecto 03"
 APP_VERSION = "0.1.0"
 
+# --- Deteccion de fuentes del sistema ---
+
+def _best_font(candidates: list[str], fallback: str) -> str:
+    """Devuelve la primera fuente de `candidates` disponible en el sistema."""
+    try:
+        import tkinter.font as tkfont
+        try:
+            available = set(tkfont.families())
+        except RuntimeError:
+            # Aun no hay root window (importacion previa a main): crear uno
+            # temporal oculto solo para consultar las fuentes del sistema.
+            _tmp = tk.Tk()
+            _tmp.withdraw()
+            available = set(tkfont.families())
+            _tmp.destroy()
+    except Exception:
+        return fallback
+    for fam in candidates:
+        if fam in available:
+            return fam
+    return fallback
+
+
+# Fuente de interfaz (prioridad: Cantarell > Fira Sans > Ubuntu > Segoe UI)
+UI_FONT = _best_font(
+    ["Cantarell", "Fira Sans", "Ubuntu", "Segoe UI", "DejaVu Sans"],
+    "TkDefaultFont",
+)
+# Fuente monoespaciada para valores numericos y logs
+MONO_FONT = _best_font(
+    ["JetBrains Mono Nerd Font Mono", "JetBrains Mono", "Fira Code",
+     "DejaVu Sans Mono", "Consolas", "Courier New"],
+    "Courier",
+)
+
+
 # --- Tema visual ---
 COLOR_BG = "#1e1e1e"           # Fondo oscuro principal
 COLOR_BG_LIGHT = "#2d2d30"     # Fondo claro para frames
@@ -100,9 +136,9 @@ COLOR_PLOT_FG = "#cccccc"      # Lineas de grafico
 class InfoLabel(ttk.Frame):
     """Marco con etiqueta + valor, estilo consistente."""
 
-    def __init__(self, parent, label_text, value="", font_value=("Courier", 14, "bold")):
+    def __init__(self, parent, label_text, value="", font_value=(MONO_FONT, 14, "bold")):
         super().__init__(parent)
-        ttk.Label(self, text=label_text, font=("Segoe UI", 9),
+        ttk.Label(self, text=label_text, font=(UI_FONT, 9),
                   foreground=COLOR_FG_MUTED).pack(side=tk.LEFT)
         self._value_label = ttk.Label(self, text=value, font=font_value,
                                         foreground=COLOR_ACCENT)
@@ -118,10 +154,11 @@ class InfoLabel(ttk.Frame):
 class StatusIndicator(ttk.Frame):
     """Indicador visual de estado con circulo de color."""
 
-    def __init__(self, parent, text="", color=COLOR_FG_MUTED, font=("Segoe UI", 9)):
+    def __init__(self, parent, text="", color=COLOR_FG_MUTED, font=(UI_FONT, 9),
+                 bg=COLOR_BG):
         super().__init__(parent)
         self.canvas = tk.Canvas(self, width=12, height=12, highlightthickness=0,
-                                bg=COLOR_BG_LIGHT)
+                                bg=bg)
         self.canvas.pack(side=tk.LEFT, padx=(0, 5))
         self._circle = self.canvas.create_oval(2, 2, 10, 10, fill=color, outline="")
         self._label = ttk.Label(self, text=text, font=font, foreground=COLOR_FG)
@@ -164,8 +201,11 @@ class TrackingPlot:
         self.x_data = []
         self.y_data = []
         self.line, = self.ax.plot([], [], color=line_color, linewidth=1.5, label="Signal")
-        self.ax.legend(fontsize=7, loc="upper right", facecolor=COLOR_BG_LIGHT,
-                       edgecolor=COLOR_FG_MUTED, labelcolor=COLOR_FG)
+        # Relleno de area bajo la curva (aspecto moderno)
+        self._fill = self.ax.fill_between([], [], alpha=0.12, color=line_color,
+                                          linewidth=0)
+        legend = self.ax.legend(fontsize=7, loc="upper right", facecolor=COLOR_PLOT_BG,
+                                edgecolor="none", labelcolor=COLOR_FG, framealpha=1.0)
 
         # Canvas Tkinter
         self.canvas = FigureCanvasTkAgg(self.figure, master=parent)
@@ -182,6 +222,8 @@ class TrackingPlot:
             self.y_data = self.y_data[-500:]
 
         self.line.set_data(self.x_data, self.y_data)
+        if self.y_data:
+            self._fill.set_data(self.x_data, self.y_data)
 
         if self.y_data:
             y_min = min(self.y_data)
@@ -199,6 +241,7 @@ class TrackingPlot:
         self.x_data.clear()
         self.y_data.clear()
         self.line.set_data([], [])
+        self._fill.set_data([], [])
         self.figure.canvas.draw()
         self.figure.canvas.flush_events()
 
@@ -320,29 +363,29 @@ class SatelliteGroundStationGUI:
         style.configure("Light.TFrame", background=COLOR_BG_LIGHT)
 
         # Labels
-        style.configure("TLabel", background=COLOR_BG, foreground=COLOR_FG, font=("Segoe UI", 9))
+        style.configure("TLabel", background=COLOR_BG, foreground=COLOR_FG, font=(UI_FONT, 9))
         style.configure("Muted.TLabel", background=COLOR_BG, foreground=COLOR_FG_MUTED)
         style.configure("Title.TLabel", background=COLOR_BG, foreground=COLOR_FG,
-                        font=("Segoe UI", 11, "bold"))
+                        font=(UI_FONT, 11, "bold"))
         style.configure("Value.TLabel", background=COLOR_BG, foreground=COLOR_ACCENT,
-                        font=("Consolas", 12, "bold"))
+                        font=(MONO_FONT, 12, "bold"))
 
         # Botones
         style.configure("TButton", background=COLOR_BG_LIGHT, foreground=COLOR_FG,
-                        font=("Segoe UI", 9), padding=(12, 6), borderwidth=0)
+                        font=(UI_FONT, 9), padding=(12, 6), borderwidth=0)
         style.map("TButton",
                   background=[("active", COLOR_BG_HOVER), ("pressed", COLOR_ACCENT)],
                   foreground=[("pressed", "white")])
 
         # Boton de acento (para acciones principales)
         style.configure("Accent.TButton", background=COLOR_ACCENT, foreground="white",
-                        font=("Segoe UI", 9, "bold"), padding=(16, 8))
+                        font=(UI_FONT, 9, "bold"), padding=(16, 8))
         style.map("Accent.TButton",
                   background=[("active", COLOR_ACCENT_HOVER), ("pressed", "#005a9e")])
 
         # Boton de peligro (para detener)
         style.configure("Danger.TButton", background=COLOR_ERROR, foreground="white",
-                        font=("Segoe UI", 9, "bold"), padding=(16, 8))
+                        font=(UI_FONT, 9, "bold"), padding=(16, 8))
         style.map("Danger.TButton",
                   background=[("active", "#e04040"), ("pressed", "#a02020")])
 
@@ -361,25 +404,55 @@ class SatelliteGroundStationGUI:
         style.configure("TLabelframe", background=COLOR_BG, foreground=COLOR_FG,
                         bordercolor=COLOR_BG_HOVER)
         style.configure("TLabelframe.Label", background=COLOR_BG, foreground=COLOR_ACCENT,
-                        font=("Segoe UI", 9, "bold"))
+                        font=(UI_FONT, 9, "bold"))
 
         # Separator
         style.configure("TSeparator", background=COLOR_BG_HOVER)
 
         # Treeview
         style.configure("Treeview", background=COLOR_BG_LIGHT, foreground=COLOR_FG,
-                        fieldbackground=COLOR_BG_LIGHT, borderwidth=0, font=("Segoe UI", 9))
+                        fieldbackground=COLOR_BG_LIGHT, borderwidth=0, font=(UI_FONT, 9),
+                        rowheight=24)
         style.configure("Treeview.Heading", background=COLOR_BG_HOVER, foreground=COLOR_FG,
-                        font=("Segoe UI", 9, "bold"), relief="flat")
+                        font=(UI_FONT, 9, "bold"), relief="flat", padding=(6, 4))
         style.map("Treeview",
                   background=[("selected", COLOR_ACCENT)],
                   foreground=[("selected", "white")])
 
+        # Lista desplegable del combobox (Tk clásico: via option_add)
+        mono_ui = f"{{{UI_FONT} 10}}"
+        for campo, valor in [
+            ("background", COLOR_BG_LIGHT), ("foreground", COLOR_FG),
+            ("selectBackground", COLOR_ACCENT), ("selectForeground", "white"),
+            ("font", mono_ui), ("borderWidth", 0), ("highlightThickness", 0),
+        ]:
+            self.root.option_add(f"*TCombobox*Listbox*.{campo}", valor)
+
+        # Spinbox
+        style.configure("TSpinbox", fieldbackground=COLOR_BG_LIGHT, foreground=COLOR_FG,
+                        arrowcolor=COLOR_FG, borderwidth=1, padding=3)
+
         # Scrollbar
         style.configure("Vertical.TScrollbar", background=COLOR_BG_HOVER,
-                        troughcolor=COLOR_BG_LIGHT, borderwidth=0)
+                        troughcolor=COLOR_BG_LIGHT, borderwidth=0,
+                        arrowcolor=COLOR_FG_MUTED)
         style.configure("Horizontal.TScrollbar", background=COLOR_BG_HOVER,
-                        troughcolor=COLOR_BG_LIGHT, borderwidth=0)
+                        troughcolor=COLOR_BG_LIGHT, borderwidth=0,
+                        arrowcolor=COLOR_FG_MUTED)
+        style.map("Vertical.TScrollbar", background=[("active", COLOR_ACCENT)])
+        style.map("Horizontal.TScrollbar", background=[("active", COLOR_ACCENT)])
+
+        # Matplotlib: tema oscuro coherente con la GUI
+        import matplotlib as _mpl
+        _mpl.rcParams.update({
+            "text.color": COLOR_PLOT_FG,
+            "axes.labelcolor": COLOR_FG_MUTED,
+            "xtick.color": COLOR_FG_MUTED,
+            "ytick.color": COLOR_FG_MUTED,
+            "axes.edgecolor": COLOR_FG_MUTED,
+            "figure.facecolor": COLOR_PLOT_BG,
+            "savefig.facecolor": COLOR_PLOT_BG,
+        })
 
     def _build_satellite_panel(self):
         """Panel superior: seleccion de satelite, carga TLE, controles."""
@@ -390,7 +463,7 @@ class SatelliteGroundStationGUI:
         ttk.Label(frame, text="🛰️  SATÉLITE", style="Title.TLabel").pack(side=tk.LEFT, padx=(0, 15))
 
         # Lista de satelites
-        self.sat_list = ttk.Combobox(frame, width=30, state="readonly", font=("Segoe UI", 10))
+        self.sat_list = ttk.Combobox(frame, width=30, state="readonly", font=(UI_FONT, 10))
         self.sat_list.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 15))
         self.sat_list.bind("<<ComboboxSelected>>", self._on_satellite_selected)
 
@@ -437,13 +510,13 @@ class SatelliteGroundStationGUI:
         pos_grid.pack(fill=tk.X, padx=10, pady=8)
 
         self.pos_az = ttk.Label(pos_grid, text="Az: ---.-°", style="Value.TLabel",
-                                font=("Consolas", 16, "bold"))
+                                font=(MONO_FONT, 16, "bold"))
         self.pos_az.pack(side=tk.LEFT, padx=(0, 30))
         self.pos_el = ttk.Label(pos_grid, text="El: ---.-°", style="Value.TLabel",
-                                font=("Consolas", 16, "bold"))
+                                font=(MONO_FONT, 16, "bold"))
         self.pos_el.pack(side=tk.LEFT, padx=(0, 30))
         self.pos_dist = ttk.Label(pos_grid, text="Dist: ---- km", style="Value.TLabel",
-                                  font=("Consolas", 16, "bold"))
+                                  font=(MONO_FONT, 16, "bold"))
         self.pos_dist.pack(side=tk.LEFT, padx=(0, 30))
 
         # Indicador de visibilidad
@@ -496,7 +569,7 @@ class SatelliteGroundStationGUI:
 
         ttk.Label(freq_grid, text="Frecuencia (Hz):", style="Muted.TLabel").pack(anchor=tk.W)
         self.sdr_freq_var = tk.StringVar(value=str(int(DEFAULT_SDR_FREQ_HZ)))
-        freq_entry = ttk.Entry(freq_grid, textvariable=self.sdr_freq_var, font=("Consolas", 10))
+        freq_entry = ttk.Entry(freq_grid, textvariable=self.sdr_freq_var, font=(MONO_FONT, 10))
         freq_entry.pack(fill=tk.X, pady=(2, 5))
 
         ttk.Button(freq_grid, text="Aplicar frecuencia",
@@ -509,10 +582,10 @@ class SatelliteGroundStationGUI:
         doppler_grid.pack(fill=tk.X, padx=8, pady=5)
 
         self.sdr_doppler = ttk.Label(doppler_grid, text="Doppler: ---.- Hz",
-                                       font=("Consolas", 10), foreground=COLOR_WARNING)
+                                       font=(MONO_FONT, 10), foreground=COLOR_WARNING)
         self.sdr_doppler.pack(anchor=tk.W, pady=1)
         self.sdr_corrected = ttk.Label(doppler_grid, text="Corregida: ---.--- MHz",
-                                        font=("Consolas", 10), foreground=COLOR_SUCCESS)
+                                        font=(MONO_FONT, 10), foreground=COLOR_SUCCESS)
         self.sdr_corrected.pack(anchor=tk.W, pady=1)
 
         # Panel control manual
@@ -525,13 +598,13 @@ class SatelliteGroundStationGUI:
         ttk.Label(ctrl_grid, text="Azimut (°):", style="Muted.TLabel").grid(
             row=0, column=0, sticky=tk.W, pady=2)
         self.manual_az_var = tk.StringVar(value="0.0")
-        ttk.Entry(ctrl_grid, textvariable=self.manual_az_var, font=("Consolas", 10),
+        ttk.Entry(ctrl_grid, textvariable=self.manual_az_var, font=(MONO_FONT, 10),
                   width=10).grid(row=0, column=1, sticky=tk.E, padx=(10, 0), pady=2)
 
         ttk.Label(ctrl_grid, text="Elevación (°):", style="Muted.TLabel").grid(
             row=1, column=0, sticky=tk.W, pady=2)
         self.manual_el_var = tk.StringVar(value="0.0")
-        ttk.Entry(ctrl_grid, textvariable=self.manual_el_var, font=("Consolas", 10),
+        ttk.Entry(ctrl_grid, textvariable=self.manual_el_var, font=(MONO_FONT, 10),
                   width=10).grid(row=1, column=1, sticky=tk.E, padx=(10, 0), pady=2)
 
         btn_ctrl = ttk.Frame(ctrl_frame)
@@ -583,12 +656,18 @@ class SatelliteGroundStationGUI:
         log_container = ttk.Frame(log_frame)
         log_container.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         
-        self.log_text = tk.Text(log_container, height=4, font=("Consolas", 9),
+        self.log_text = tk.Text(log_container, height=4, font=(MONO_FONT, 9),
                                 bg=COLOR_BG_LIGHT, fg=COLOR_FG_MUTED,
                                 insertbackground=COLOR_FG, relief=tk.FLAT,
-                                borderwidth=0, highlightthickness=0)
+                                borderwidth=0, highlightthickness=0,
+                                selectbackground=COLOR_ACCENT,
+                                selectforeground="white")
         self.log_text.pack(fill=tk.BOTH, expand=True)
         self.log_text.config(state=tk.DISABLED)
+        # Colores por severidad en el log
+        self.log_text.tag_configure("error", foreground=COLOR_ERROR)
+        self.log_text.tag_configure("warning", foreground=COLOR_WARNING)
+        self.log_text.tag_configure("success", foreground=COLOR_SUCCESS)
 
     def _load_tle_file(self):
         """Abre un dialogo para cargar un fichero TLE."""
@@ -623,6 +702,8 @@ class SatelliteGroundStationGUI:
         dialog = tk.Toplevel(self.root)
         dialog.title("Introducir TLE")
         dialog.geometry("500x300")
+        dialog.configure(bg=COLOR_BG)
+        dialog.transient(self.root)
 
         ttk.Label(dialog, text="Nombre:").pack(anchor=tk.W, padx=10, pady=(10, 2))
         name_var = tk.StringVar()
@@ -935,8 +1016,17 @@ class SatelliteGroundStationGUI:
     def _log(self, message: str):
         """Añade un mensaje al log (llamar desde el hilo principal)."""
         ts = datetime.now().strftime("%H:%M:%S")
+        # Tag de severidad segun el contenido del mensaje
+        tag = ""
+        low = message.lower()
+        if "error" in low or "fallo" in low or "no se pudo" in low:
+            tag = "error"
+        elif "aviso" in low or "advertencia" in low:
+            tag = "warning"
+        elif "ok" in low or "conectado" in low:
+            tag = "success"
         self.log_text.config(state=tk.NORMAL)
-        self.log_text.insert(tk.END, f"[{ts}] {message}\n")
+        self.log_text.insert(tk.END, f"[{ts}] {message}\n", tag or None)
         self.log_text.see(tk.END)
         self.log_text.config(state=tk.DISABLED)
 
