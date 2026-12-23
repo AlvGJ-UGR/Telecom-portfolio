@@ -709,7 +709,8 @@ class SatelliteGroundStationGUI:
         self.is_tracking = True
         self._stop_event.clear()
         self.btn_track.config(text="⏹ Detener seguimiento")
-        self.state_tracking.config(text="Seguimiento: activo", foreground="green")
+        self.state_tracking.set_text("Seguimiento: activo")
+        self.state_tracking.set_color(COLOR_SUCCESS)
         self._log(f"Iniciando seguimiento de {self.tracker.name}")
 
         self.track_thread = threading.Thread(target=self._track_loop, daemon=True)
@@ -719,7 +720,8 @@ class SatelliteGroundStationGUI:
         self.is_tracking = False
         self._stop_event.set()
         self.btn_track.config(text="▶ Iniciar seguimiento")
-        self.state_tracking.config(text="Seguimiento: detenido")
+        self.state_tracking.set_text("Seguimiento: detenido")
+        self.state_tracking.set_color(COLOR_FG_MUTED)
         self._log("Seguimiento detenido")
 
     def _track_loop(self):
@@ -866,12 +868,15 @@ class SatelliteGroundStationGUI:
         """Actualiza los labels de estado del rotor."""
         state = self.rotor.get_state() if hasattr(self.rotor, 'get_state') else None
         if state:
-            self.state_homed.config(text=f"Homing: {'SI' if state.homed else 'NO'}")
+            self.state_homed.set_text(f"Homing: {'SI' if state.homed else 'NO'}")
+            self.state_homed.set_color(COLOR_SUCCESS if state.homed else COLOR_FG_MUTED)
         if self.client:
             connected_str = "conectado" if self.client.state.connected else "desconectado"
-            self.state_connected.config(text=f"Rotor: {connected_str}")
+            self.state_connected.set_text(f"Rotor: {connected_str}")
+            self.state_connected.set_color(COLOR_SUCCESS if self.client.state.connected else COLOR_ERROR)
         else:
-            self.state_connected.config(text="Rotor: modo demo")
+            self.state_connected.set_text("Rotor: modo demo")
+            self.state_connected.set_color(COLOR_FG_MUTED)
 
     def _apply_sdr_freq(self):
         """Aplica la frecuencia del SDR desde el campo de entrada."""
