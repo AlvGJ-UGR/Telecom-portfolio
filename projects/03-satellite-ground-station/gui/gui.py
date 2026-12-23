@@ -80,6 +80,20 @@ DEFAULT_TRACK_INTERVAL = 2.0  # segundos entre actualizaciones
 APP_TITLE = "Satellite Ground Station — Proyecto 03"
 APP_VERSION = "0.1.0"
 
+# --- Tema visual ---
+COLOR_BG = "#1e1e1e"           # Fondo oscuro principal
+COLOR_BG_LIGHT = "#2d2d30"     # Fondo claro para frames
+COLOR_BG_HOVER = "#3e3e42"     # Hover para botones
+COLOR_FG = "#e8e8e8"           # Texto principal
+COLOR_FG_MUTED = "#a0a0a0"     # Texto secundario
+COLOR_ACCENT = "#0078d4"       # Azul de acento (Windows-style)
+COLOR_ACCENT_HOVER = "#1a8ae8" # Hover del acento
+COLOR_SUCCESS = "#13a10e"       # Verde para activo/conectado
+COLOR_ERROR = "#d13438"         # Rojo para error/desconectado
+COLOR_WARNING = "#f7630c"       # Naranja para advertencias
+COLOR_PLOT_BG = "#252526"      # Fondo de graficos
+COLOR_PLOT_FG = "#cccccc"      # Lineas de grafico
+
 
 # --- Widget auxiliar: etiqueta con formato ---
 
@@ -88,13 +102,38 @@ class InfoLabel(ttk.Frame):
 
     def __init__(self, parent, label_text, value="", font_value=("Courier", 14, "bold")):
         super().__init__(parent)
-        ttk.Label(self, text=label_text, font=("Segoe UI", 9)).pack(side=tk.LEFT)
-        self._value_label = ttk.Label(self, text=value, font=font_value)
+        ttk.Label(self, text=label_text, font=("Segoe UI", 9),
+                  foreground=COLOR_FG_MUTED).pack(side=tk.LEFT)
+        self._value_label = ttk.Label(self, text=value, font=font_value,
+                                        foreground=COLOR_ACCENT)
         self._value_label.pack(side=tk.LEFT, padx=(10, 0))
 
     def set_value(self, value: str):
         """Actualiza el valor mostrado."""
         self._value_label.config(text=value)
+
+
+# --- Widget: indicador de estado (circulo de color) ---
+
+class StatusIndicator(ttk.Frame):
+    """Indicador visual de estado con circulo de color."""
+
+    def __init__(self, parent, text="", color=COLOR_FG_MUTED, font=("Segoe UI", 9)):
+        super().__init__(parent)
+        self.canvas = tk.Canvas(self, width=12, height=12, highlightthickness=0,
+                                bg=COLOR_BG_LIGHT)
+        self.canvas.pack(side=tk.LEFT, padx=(0, 5))
+        self._circle = self.canvas.create_oval(2, 2, 10, 10, fill=color, outline="")
+        self._label = ttk.Label(self, text=text, font=font, foreground=COLOR_FG)
+        self._label.pack(side=tk.LEFT)
+
+    def set_color(self, color: str):
+        """Cambia el color del indicador."""
+        self.canvas.itemconfig(self._circle, fill=color)
+
+    def set_text(self, text: str):
+        """Cambia el texto del indicador."""
+        self._label.config(text=text)
 
 
 # --- Widget: grafico embebido ---
@@ -103,25 +142,34 @@ class TrackingPlot:
     """Grafico matplotlib embebido para visualizacion en tiempo real."""
 
     def __init__(self, parent, title: str, x_label: str, y_label: str,
-                 y_min: Optional[float] = None, y_max: Optional[float] = None):
-        self.figure = Figure(figsize=(5, 3), dpi=100)
+                 y_min: Optional[float] = None, y_max: Optional[float] = None,
+                 line_color: str = "#0078d4"):
+        self.figure = Figure(figsize=(5, 3), dpi=100, facecolor=COLOR_PLOT_BG)
         self.ax = self.figure.add_subplot(111)
-        self.ax.set_title(title, fontsize=10)
-        self.ax.set_xlabel(x_label)
-        self.ax.set_ylabel(y_label)
-        self.ax.grid(True, alpha=0.3)
+        self.ax.set_facecolor(COLOR_PLOT_BG)
+        self.ax.set_title(title, fontsize=10, color=COLOR_FG, fontweight="bold")
+        self.ax.set_xlabel(x_label, fontsize=8, color=COLOR_FG_MUTED)
+        self.ax.set_ylabel(y_label, fontsize=8, color=COLOR_FG_MUTED)
+        self.ax.grid(True, alpha=0.2, color=COLOR_FG_MUTED, linestyle="--", linewidth=0.5)
+        self.ax.tick_params(colors=COLOR_FG_MUTED, labelsize=7)
+
+        # Spines (bordes del grafico)
+        for spine in self.ax.spines.values():
+            spine.set_color(COLOR_FG_MUTED)
+            spine.set_linewidth(0.5)
 
         if y_min is not None and y_max is not None:
             self.ax.set_ylim(y_min, y_max)
 
         self.x_data = []
         self.y_data = []
-        self.line, = self.ax.plot([], [], "b-", linewidth=1.2, label="Señal")
-        self.ax.legend(fontsize=7, loc="upper right")
+        self.line, = self.ax.plot([], [], color=line_color, linewidth=1.5, label="Señal")
+        self.ax.legend(fontsize=7, loc="upper right", facecolor=COLOR_BG_LIGHT,
+                       edgecolor=COLOR_FG_MUTED, labelcolor=COLOR_FG)
 
         # Canvas Tkinter
         self.canvas = FigureCanvasTkAgg(self.figure, master=parent)
-        self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+        self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True, padx=2, pady=2)
 
     def update(self, x, y):
         """Añade un punto y redibuja."""
@@ -222,7 +270,11 @@ class SatelliteGroundStationGUI:
     def _build_ui(self):
         """Construye toda la interfaz de usuario."""
         self.root.title(f"{APP_TITLE} v{APP_VERSION}")
-        self.root.geometry("1200x800")
+        self.root.geometry("1280x850")
+        self.root.configure(bg=COLOR_BG)
+
+        # Configurar estilo ttk para tema oscuro
+        self._setup_styles()
 
         # === Panel superior: control de satelite ===
         self._build_satellite_panel()
@@ -233,37 +285,115 @@ class SatelliteGroundStationGUI:
         # === Panel inferior: control manual + estado ===
         self._build_bottom_panel()
 
+    def _setup_styles(self):
+        """Configura los estilos ttk para el tema oscuro."""
+        style = ttk.Style()
+        style.theme_use("clam")
+
+        # Frames
+        style.configure("TFrame", background=COLOR_BG)
+        style.configure("Light.TFrame", background=COLOR_BG_LIGHT)
+
+        # Labels
+        style.configure("TLabel", background=COLOR_BG, foreground=COLOR_FG, font=("Segoe UI", 9))
+        style.configure("Muted.TLabel", background=COLOR_BG, foreground=COLOR_FG_MUTED)
+        style.configure("Title.TLabel", background=COLOR_BG, foreground=COLOR_FG,
+                        font=("Segoe UI", 11, "bold"))
+        style.configure("Value.TLabel", background=COLOR_BG, foreground=COLOR_ACCENT,
+                        font=("Consolas", 12, "bold"))
+
+        # Botones
+        style.configure("TButton", background=COLOR_BG_LIGHT, foreground=COLOR_FG,
+                        font=("Segoe UI", 9), padding=(12, 6), borderwidth=0)
+        style.map("TButton",
+                  background=[("active", COLOR_BG_HOVER), ("pressed", COLOR_ACCENT)],
+                  foreground=[("pressed", "white")])
+
+        # Boton de acento (para acciones principales)
+        style.configure("Accent.TButton", background=COLOR_ACCENT, foreground="white",
+                        font=("Segoe UI", 9, "bold"), padding=(16, 8))
+        style.map("Accent.TButton",
+                  background=[("active", COLOR_ACCENT_HOVER), ("pressed", "#005a9e")])
+
+        # Boton de peligro (para detener)
+        style.configure("Danger.TButton", background=COLOR_ERROR, foreground="white",
+                        font=("Segoe UI", 9, "bold"), padding=(16, 8))
+        style.map("Danger.TButton",
+                  background=[("active", "#e04040"), ("pressed", "#a02020")])
+
+        # Entry
+        style.configure("TEntry", fieldbackground=COLOR_BG_LIGHT, foreground=COLOR_FG,
+                        insertcolor=COLOR_FG, borderwidth=1, relief="solid", padding=5)
+
+        # Combobox
+        style.configure("TCombobox", fieldbackground=COLOR_BG_LIGHT, foreground=COLOR_FG,
+                        background=COLOR_BG_LIGHT, borderwidth=1)
+        style.map("TCombobox",
+                  fieldbackground=[("readonly", COLOR_BG_LIGHT)],
+                  foreground=[("readonly", COLOR_FG)])
+
+        # LabelFrame
+        style.configure("TLabelframe", background=COLOR_BG, foreground=COLOR_FG,
+                        bordercolor=COLOR_BG_HOVER)
+        style.configure("TLabelframe.Label", background=COLOR_BG, foreground=COLOR_ACCENT,
+                        font=("Segoe UI", 9, "bold"))
+
+        # Separator
+        style.configure("TSeparator", background=COLOR_BG_HOVER)
+
+        # Treeview
+        style.configure("Treeview", background=COLOR_BG_LIGHT, foreground=COLOR_FG,
+                        fieldbackground=COLOR_BG_LIGHT, borderwidth=0, font=("Segoe UI", 9))
+        style.configure("Treeview.Heading", background=COLOR_BG_HOVER, foreground=COLOR_FG,
+                        font=("Segoe UI", 9, "bold"), relief="flat")
+        style.map("Treeview",
+                  background=[("selected", COLOR_ACCENT)],
+                  foreground=[("selected", "white")])
+
+        # Scrollbar
+        style.configure("Vertical.TScrollbar", background=COLOR_BG_HOVER,
+                        troughcolor=COLOR_BG_LIGHT, borderwidth=0)
+        style.configure("Horizontal.TScrollbar", background=COLOR_BG_HOVER,
+                        troughcolor=COLOR_BG_LIGHT, borderwidth=0)
+
     def _build_satellite_panel(self):
         """Panel superior: seleccion de satelite, carga TLE, controles."""
         frame = ttk.Frame(self.root)
-        frame.pack(fill=tk.X, padx=10, pady=5)
+        frame.pack(fill=tk.X, padx=15, pady=(15, 5))
+
+        # Titulo del panel
+        ttk.Label(frame, text="🛰️  SATÉLITE", style="Title.TLabel").pack(side=tk.LEFT, padx=(0, 15))
 
         # Lista de satelites
-        ttk.Label(frame, text="Satelite:").pack(side=tk.LEFT, padx=(0, 5))
-        self.sat_list = ttk.Combobox(frame, width=25, state="readonly")
-        self.sat_list.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 10))
+        self.sat_list = ttk.Combobox(frame, width=30, state="readonly", font=("Segoe UI", 10))
+        self.sat_list.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 15))
         self.sat_list.bind("<<ComboboxSelected>>", self._on_satellite_selected)
 
         # Botones de carga
         btn_frame = ttk.Frame(frame)
         btn_frame.pack(side=tk.RIGHT)
         ttk.Button(btn_frame, text="📂 Cargar TLE",
-                   command=self._load_tle_file).pack(side=tk.LEFT, padx=2)
+                   command=self._load_tle_file).pack(side=tk.LEFT, padx=3)
         ttk.Button(btn_frame, text="📊 Demo",
-                   command=self._load_demo_tles).pack(side=tk.LEFT, padx=2)
+                   command=self._load_demo_tles).pack(side=tk.LEFT, padx=3)
         ttk.Button(btn_frame, text="✏️ Manual",
-                   command=self._manual_tle_input).pack(side=tk.LEFT, padx=2)
+                   command=self._manual_tle_input).pack(side=tk.LEFT, padx=3)
 
-        # Informacion del satelite
-        ttk.Separator(frame, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=10)
-        self.info_type = InfoLabel(frame, "Tipo orbita:")
-        self.info_type.pack(side=tk.LEFT, padx=(0, 10))
-        self.info_alt = InfoLabel(frame, "Altitud:")
-        self.info_alt.pack(side=tk.LEFT, padx=(0, 10))
-        self.info_period = InfoLabel(frame, "Periodo:")
-        self.info_period.pack(side=tk.LEFT, padx=(0, 10))
-        self.info_epoch = InfoLabel(frame, "Epoch:")
-        self.info_epoch.pack(side=tk.LEFT, padx=(0, 10))
+        # Separador visual
+        ttk.Separator(self.root, orient=tk.HORIZONTAL).pack(fill=tk.X, padx=15, pady=5)
+
+        # Informacion del satelite (fila de indicadores)
+        info_frame = ttk.Frame(self.root)
+        info_frame.pack(fill=tk.X, padx=15, pady=5)
+
+        self.info_type = InfoLabel(info_frame, "TIPO ÓRBITA:")
+        self.info_type.pack(side=tk.LEFT, padx=(0, 25))
+        self.info_alt = InfoLabel(info_frame, "ALTITUD:")
+        self.info_alt.pack(side=tk.LEFT, padx=(0, 25))
+        self.info_period = InfoLabel(info_frame, "PERIODO:")
+        self.info_period.pack(side=tk.LEFT, padx=(0, 25))
+        self.info_epoch = InfoLabel(info_frame, "EPOCH:")
+        self.info_epoch.pack(side=tk.LEFT, padx=(0, 25))
 
     def _build_center_panel(self):
         """Panel central: datos de tracking, pases, graficos."""
@@ -274,116 +404,166 @@ class SatelliteGroundStationGUI:
         left = ttk.Frame(center)
         left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 5))
 
-        # Datos de posicion actual
-        pos_frame = ttk.LabelFrame(left, text="Posicion actual")
-        pos_frame.pack(fill=tk.X, pady=(0, 5))
+        # Datos de posicion actual (tarjeta grande)
+        pos_frame = ttk.LabelFrame(left, text="  📍 POSICIÓN ACTUAL  ")
+        pos_frame.pack(fill=tk.X, pady=(0, 8))
 
-        self.pos_az = ttk.Label(pos_frame, text="Az: --°", font=("Courier", 12))
-        self.pos_az.pack(side=tk.LEFT, padx=10, pady=2)
-        self.pos_el = ttk.Label(pos_frame, text="El: --°", font=("Courier", 12))
-        self.pos_el.pack(side=tk.LEFT, padx=10, pady=2)
-        self.pos_dist = ttk.Label(pos_frame, text="Dist: -- km", font=("Courier", 12))
-        self.pos_dist.pack(side=tk.LEFT, padx=10, pady=2)
-        self.pos_visible = ttk.Label(pos_frame, text="Visible: --", font=("Courier", 12))
-        self.pos_visible.pack(side=tk.LEFT, padx=10, pady=2)
+        pos_grid = ttk.Frame(pos_frame)
+        pos_grid.pack(fill=tk.X, padx=10, pady=8)
+
+        self.pos_az = ttk.Label(pos_grid, text="Az: ---.-°", style="Value.TLabel",
+                                font=("Consolas", 16, "bold"))
+        self.pos_az.pack(side=tk.LEFT, padx=(0, 30))
+        self.pos_el = ttk.Label(pos_grid, text="El: ---.-°", style="Value.TLabel",
+                                font=("Consolas", 16, "bold"))
+        self.pos_el.pack(side=tk.LEFT, padx=(0, 30))
+        self.pos_dist = ttk.Label(pos_grid, text="Dist: ---- km", style="Value.TLabel",
+                                  font=("Consolas", 16, "bold"))
+        self.pos_dist.pack(side=tk.LEFT, padx=(0, 30))
+
+        # Indicador de visibilidad
+        self.visible_indicator = StatusIndicator(pos_grid, text="NO VISIBLE",
+                                                  color=COLOR_ERROR)
+        self.visible_indicator.pack(side=tk.RIGHT, padx=10)
 
         # Prediccion de pases
-        passes_frame = ttk.LabelFrame(left, text="Proximos pases")
-        passes_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 5))
+        passes_frame = ttk.LabelFrame(left, text="  📅 PRÓXIMOS PASES  ")
+        passes_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 8))
 
         # Treeview para pases
-        cols = ("Hora AOS", "El Max", "Duracion", "Hora LOS")
-        self.passes_tree = ttk.Treeview(passes_frame, columns=cols, show="headings", height=6)
+        cols = ("Hora AOS", "El Máx", "Duración", "Hora LOS")
+        self.passes_tree = ttk.Treeview(passes_frame, columns=cols, show="headings", height=5)
         for col in cols:
             self.passes_tree.heading(col, text=col)
-            self.passes_tree.column(col, width=120)
+            self.passes_tree.column(col, width=110, anchor=tk.CENTER)
         scrollbar = ttk.Scrollbar(passes_frame, orient=tk.VERTICAL, command=self.passes_tree.yview)
         self.passes_tree.configure(yscrollcommand=scrollbar.set)
-        self.passes_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.passes_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(5, 0), pady=5)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y, padx=(0, 5), pady=5)
 
-        # Graficos
+        # Graficos (fila horizontal)
         plots_frame = ttk.Frame(left)
         plots_frame.pack(fill=tk.BOTH, expand=True)
-        self.plot_az = TrackingPlot(plots_frame, "Azimut (°)", "Tiempo (s)", "Az (°)", -10, 110)
-        self.plot_el = TrackingPlot(plots_frame, "Elevacion (°)", "Tiempo (s)", "El (°)", -10, 100)
+        plots_frame.columnconfigure(0, weight=1)
+        plots_frame.columnconfigure(1, weight=1)
 
-        # Columna derecha: SDR + control manual
-        right = ttk.Frame(center)
-        right.pack(side=tk.RIGHT, fill=tk.Y, padx=(5, 0))
+        az_plot_frame = ttk.Frame(plots_frame)
+        az_plot_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 4))
+        self.plot_az = TrackingPlot(az_plot_frame, "Azimut (°)", "Tiempo (s)", "Az (°)",
+                                     -10, 110, line_color="#0078d4")
+
+        el_plot_frame = ttk.Frame(plots_frame)
+        el_plot_frame.grid(row=0, column=1, sticky="nsew", padx=(4, 0))
+        self.plot_el = TrackingPlot(el_plot_frame, "Elevación (°)", "Tiempo (s)", "El (°)",
+                                     -10, 100, line_color="#49c4cc")
+
+        # Columna derecha: SDR + control manual + estado
+        right = ttk.Frame(center, width=280)
+        right.pack(side=tk.RIGHT, fill=tk.Y, padx=(8, 0))
+        right.pack_propagate(False)
 
         # Panel SDR
-        sdr_frame = ttk.LabelFrame(right, text="SDR")
-        sdr_frame.pack(fill=tk.X, pady=(0, 5))
+        sdr_frame = ttk.LabelFrame(right, text="  📻 SDR  ")
+        sdr_frame.pack(fill=tk.X, pady=(0, 8))
 
-        ttk.Label(sdr_frame, text="Frecuencia:").pack(anchor=tk.W, padx=5, pady=2)
-        self.sdr_freq_var = tk.StringVar(value=str(DEFAULT_SDR_FREQ_HZ))
-        ttk.Entry(sdr_frame, textvariable=self.sdr_freq_var).pack(fill=tk.X, padx=5, pady=2)
-        ttk.Button(sdr_frame, text="Aplicar freq",
-                   command=self._apply_sdr_freq).pack(fill=tk.X, padx=5, pady=2)
+        freq_grid = ttk.Frame(sdr_frame)
+        freq_grid.pack(fill=tk.X, padx=8, pady=5)
 
-        self.sdr_doppler = ttk.Label(sdr_frame, text="Doppler: -- Hz", font=("Courier", 9))
-        self.sdr_doppler.pack(anchor=tk.W, padx=5, pady=2)
-        self.sdr_corrected = ttk.Label(sdr_frame, text="Corregida: -- MHz", font=("Courier", 9))
-        self.sdr_corrected.pack(anchor=tk.W, padx=5, pady=2)
+        ttk.Label(freq_grid, text="Frecuencia (Hz):", style="Muted.TLabel").pack(anchor=tk.W)
+        self.sdr_freq_var = tk.StringVar(value=str(int(DEFAULT_SDR_FREQ_HZ)))
+        freq_entry = ttk.Entry(freq_grid, textvariable=self.sdr_freq_var, font=("Consolas", 10))
+        freq_entry.pack(fill=tk.X, pady=(2, 5))
+
+        ttk.Button(freq_grid, text="Aplicar frecuencia",
+                   command=self._apply_sdr_freq, style="Accent.TButton").pack(fill=tk.X, pady=2)
+
+        # Separador
+        ttk.Separator(sdr_frame, orient=tk.HORIZONTAL).pack(fill=tk.X, padx=5, pady=5)
+
+        doppler_grid = ttk.Frame(sdr_frame)
+        doppler_grid.pack(fill=tk.X, padx=8, pady=5)
+
+        self.sdr_doppler = ttk.Label(doppler_grid, text="Doppler: ---.- Hz",
+                                       font=("Consolas", 10), foreground=COLOR_WARNING)
+        self.sdr_doppler.pack(anchor=tk.W, pady=1)
+        self.sdr_corrected = ttk.Label(doppler_grid, text="Corregida: ---.--- MHz",
+                                        font=("Consolas", 10), foreground=COLOR_SUCCESS)
+        self.sdr_corrected.pack(anchor=tk.W, pady=1)
 
         # Panel control manual
-        ctrl_frame = ttk.LabelFrame(right, text="Control manual")
-        ctrl_frame.pack(fill=tk.X, pady=(0, 5))
+        ctrl_frame = ttk.LabelFrame(right, text="  🎮 CONTROL MANUAL  ")
+        ctrl_frame.pack(fill=tk.X, pady=(0, 8))
 
-        ttk.Label(ctrl_frame, text="Az (°):").pack(anchor=tk.W, padx=5, pady=2)
+        ctrl_grid = ttk.Frame(ctrl_frame)
+        ctrl_grid.pack(fill=tk.X, padx=8, pady=5)
+
+        ttk.Label(ctrl_grid, text="Azimut (°):", style="Muted.TLabel").grid(
+            row=0, column=0, sticky=tk.W, pady=2)
         self.manual_az_var = tk.StringVar(value="0.0")
-        ttk.Entry(ctrl_frame, textvariable=self.manual_az_var).pack(fill=tk.X, padx=5, pady=1)
+        ttk.Entry(ctrl_grid, textvariable=self.manual_az_var, font=("Consolas", 10),
+                  width=10).grid(row=0, column=1, sticky=tk.E, padx=(10, 0), pady=2)
 
-        ttk.Label(ctrl_frame, text="El (°):").pack(anchor=tk.W, padx=5, pady=2)
+        ttk.Label(ctrl_grid, text="Elevación (°):", style="Muted.TLabel").grid(
+            row=1, column=0, sticky=tk.W, pady=2)
         self.manual_el_var = tk.StringVar(value="0.0")
-        ttk.Entry(ctrl_frame, textvariable=self.manual_el_var).pack(fill=tk.X, padx=5, pady=1)
+        ttk.Entry(ctrl_grid, textvariable=self.manual_el_var, font=("Consolas", 10),
+                  width=10).grid(row=1, column=1, sticky=tk.E, padx=(10, 0), pady=2)
 
         btn_ctrl = ttk.Frame(ctrl_frame)
-        btn_ctrl.pack(fill=tk.X, padx=5, pady=5)
-        ttk.Button(btn_ctrl, text="Apuntar", command=self._manual_point).pack(
-            side=tk.LEFT, expand=True, padx=2)
-        ttk.Button(btn_ctrl, text="Homing", command=self._homing).pack(
-            side=tk.LEFT, expand=True, padx=2)
+        btn_ctrl.pack(fill=tk.X, padx=8, pady=8)
+        ttk.Button(btn_ctrl, text="🎯 Apuntar", command=self._manual_point).pack(
+            side=tk.LEFT, expand=True, padx=(0, 4))
+        ttk.Button(btn_ctrl, text="🏠 Homing", command=self._homing).pack(
+            side=tk.LEFT, expand=True, padx=(4, 0))
 
-        # Panel estado
-        state_frame = ttk.LabelFrame(right, text="Estado del sistema")
-        state_frame.pack(fill=tk.X, pady=(0, 5))
+        # Panel estado del sistema
+        state_frame = ttk.LabelFrame(right, text="  📊 ESTADO  ")
+        state_frame.pack(fill=tk.X, pady=(0, 8))
 
-        self.state_connected = ttk.Label(state_frame, text="Rotor: desconectado",
-                                         font=("Courier", 9))
-        self.state_connected.pack(anchor=tk.W, padx=5, pady=2)
-        self.state_homed = ttk.Label(state_frame, text="Homing: --",
-                                     font=("Courier", 9))
-        self.state_homed.pack(anchor=tk.W, padx=5, pady=2)
-        self.state_tracking = ttk.Label(state_frame, text="Seguimiento: detenido",
-                                        font=("Courier", 9))
-        self.state_tracking.pack(anchor=tk.W, padx=5, pady=2)
+        state_grid = ttk.Frame(state_frame)
+        state_grid.pack(fill=tk.X, padx=8, pady=8)
+
+        self.state_connected = StatusIndicator(state_grid, text="Rotor: demo",
+                                                color=COLOR_FG_MUTED)
+        self.state_connected.pack(anchor=tk.W, pady=3)
+
+        self.state_homed = StatusIndicator(state_grid, text="Homing: NO",
+                                            color=COLOR_ERROR)
+        self.state_homed.pack(anchor=tk.W, pady=3)
+
+        self.state_tracking = StatusIndicator(state_grid, text="Tracking: detenido",
+                                               color=COLOR_ERROR)
+        self.state_tracking.pack(anchor=tk.W, pady=3)
+
 
     def _build_bottom_panel(self):
         """Panel inferior: botones de inicio/parada y log."""
         bottom = ttk.Frame(self.root)
-        bottom.pack(fill=tk.X, padx=10, pady=(5, 10))
+        bottom.pack(fill=tk.X, padx=15, pady=(5, 15))
 
-        self.btn_track = ttk.Button(bottom, text="▶ Iniciar seguimiento",
-                                    command=self._toggle_tracking)
-        self.btn_track.pack(side=tk.LEFT, padx=(0, 10))
+        # Boton principal de tracking
+        self.btn_track = ttk.Button(bottom, text="▶  INICIAR SEGUIMIENTO",
+                                     command=self._toggle_tracking, style="Accent.TButton")
+        self.btn_track.pack(side=tk.LEFT, padx=(0, 15))
 
         ttk.Button(bottom, text="🔄 Actualizar pases",
-                   command=self._update_passes).pack(side=tk.LEFT, padx=2)
+                   command=self._update_passes).pack(side=tk.LEFT, padx=3)
         ttk.Button(bottom, text="🗑 Limpiar graficos",
-                   command=self._clear_plots).pack(side=tk.LEFT, padx=2)
+                   command=self._clear_plots).pack(side=tk.LEFT, padx=3)
 
-        # Log
-        log_frame = ttk.LabelFrame(bottom, text="Log")
-        log_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
-        self.log_text = tk.Text(log_frame, height=3, width=40, font=("Courier", 8))
-        self.log_text.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+        # Log (mas ancho y con borde)
+        log_frame = ttk.LabelFrame(bottom, text="  📝 REGISTRO  ")
+        log_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(15, 0))
+        
+        log_container = ttk.Frame(log_frame)
+        log_container.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+        
+        self.log_text = tk.Text(log_container, height=4, font=("Consolas", 9),
+                                bg=COLOR_BG_LIGHT, fg=COLOR_FG_MUTED,
+                                insertbackground=COLOR_FG, relief=tk.FLAT,
+                                borderwidth=0, highlightthickness=0)
+        self.log_text.pack(fill=tk.BOTH, expand=True)
         self.log_text.config(state=tk.DISABLED)
-
-    # ------------------------------------------------------------------
-    # Satellite management
-    # ------------------------------------------------------------------
 
     def _load_tle_file(self):
         """Abre un dialogo para cargar un fichero TLE."""
