@@ -4,6 +4,14 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
+## 2026-12-23 (sesión 2)
+
+Corregido:
+
+* `projects/03-satellite-ground-station/gui/gui.py` — **errores de tiempo de ejecución en GUI**: AttributeError `pos_visible` (widget renombrado en mejoras visuales pero no actualizado en `_update_tracking_display`), TclError `-text` en StatusIndicator (usa set_text/set_color), race condition al cerrar ventana durante tracking (RuntimeError `main thread is not in main loop`). Añadido cierre limpio con protocolo WM_DELETE_WINDOW que detiene el hilo de tracking, wrapper thread-safe para root.after() y centrado de ventana al inicio. 61 tests OK.
+
+---
+
 ## 2026-12-23
 
 Mejorado:
