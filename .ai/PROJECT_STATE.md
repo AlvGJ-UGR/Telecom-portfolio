@@ -47,12 +47,13 @@ Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos d
 
 Fecha:
 
-2026-12-22
+2026-12-23
 
 ---
 
 Trabajo realizado
 
+* Proyecto 03: **Mejoras visuales GUI** — tema oscuro completo (COLOR_BG, COLOR_ACCENT, etc.), widget StatusIndicator para feedback visual, TrackingPlot con fondo oscuro y mejor styling, InfoLabel con mejor tipografía, emojis en títulos de paneles, botones con colores de acento (primarias vs destructivas), mejora layout del panel central (grid para posición actual), panel estado con indicadores visuales, log con fuente Consolas y fondo oscuro, ventana ampliada a 1280x850. 61 tests OK.
 * Proyecto 03: **GUI completa implementada** (Fase F) — aplicación Tkinter + matplotlib con gestión TLE, predicción de pases, seguimiento Az/El en tiempo real, corrección Doppler, control de rotor (demo/real). 61 tests OK.
 * Proyecto 03: corregidos bugs de parseo TLE (epoch, mean_motion, semi-major axis), compatibilidad skyfield 1.55 (Time.utc CalendarTuple, EarthSatellite sin line1/line2), imports en tests, y lazy exports PEP 562 en `gui/__init__.py`.
 * Proyecto 01: documentación completa — memoria técnica (`docs/technical_memo.md`) con fundamentos teóricos (SDR, ADS-B, Welch, Haversine, ground-plane), arquitectura, análisis de resultados, conclusiones y trabajo futuro. README actualizado con enlace a la memoria.

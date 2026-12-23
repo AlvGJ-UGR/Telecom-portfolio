@@ -4,6 +4,21 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
+## 2026-12-23
+
+Mejorado:
+
+* `projects/03-satellite-ground-station/gui/gui.py` — **mejoras visuales GUI**: tema oscuro completo (COLOR_BG, COLOR_BG_LIGHT, COLOR_ACCENT, etc.), widget StatusIndicator para feedback visual (círculos de color), TrackingPlot con fondo oscuro (#252526) y colores de línea diferenciados (azul #0078d4 para Azimut, turquesa #49c4cc para Elevación), InfoLabel con tipografía mejorada (Consolas para valores), emojis en títulos de paneles (🛰️ 📍 📅 📻 🎮 📊 📝), botones con estilos de acento (Accent.TButton para primarias, Danger.TButton para destructivas), layout del panel central con grid para posición actual (Az/El/Dist en fuente grande 16pt bold), panel estado con indicadores visuales en lugar de labels de texto plano, log con fuente Consolas y fondo oscuro (#2d2d30), ventana ampliada a 1280x850 para mejor distribución, mejor espaciado y padding en todos los paneles.
+
+Modificado:
+
+* `.ai/PROJECT_STATE.md` — sesión 2026-12-23 actualizada con mejoras visuales GUI
+* `CHANGELOG.md`
+
+**Balance de la sesión**: La GUI del Proyecto 03 ahora tiene una apariencia moderna y profesional con tema oscuro. El siguiente paso de valor real sigue siendo hardware (ESP32, motores, RTL-SDR) y validación experimental.
+
+---
+
 ## 2026-12-22
 
 Añadido:
