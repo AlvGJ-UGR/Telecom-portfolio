@@ -102,6 +102,7 @@ Firmware
 Software PC
 
 * [x] GUI — aplicación Tkinter + matplotlib (`gui/gui.py`), 61 tests OK, incluye: gestión TLE, predicción de pases, seguimiento Az/El, corrección Doppler, control rotor (demo/real)
+* [x] GUI web local — arquitectura desacoplada (Opción A): backend Flask (REST + SSE) en 127.0.0.1, frontend estático sin build, controlador único (`gui/controller.py`) como único consumidor de los módulos de dominio; tema oscuro "mission control", 104 tests OK (2026-12-24)
 * [x] seguimiento automático — cliente `rotctld` standalone (`rotor/satellite_tracker.py`), con predicción de próximo pase, validado end-to-end contra el bridge en modo demo y con datos reales de NOAA 19
 * [ ] visualización satélite — `rotor/satellite_map.py` (ground track matplotlib/folium, cobertura, deteccion pases, 23 tests OK)
 * [ ] logs

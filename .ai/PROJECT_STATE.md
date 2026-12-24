@@ -47,9 +47,19 @@ Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos d
 
 Fecha:
 
-2026-12-23
+2026-12-24
 
 ---
+
+Trabajo realizado
+
+* Proyecto 03: **GUI web local con arquitectura desacoplada (Opción A)** — backend Flask (REST + SSE) en 127.0.0.1:8037 y frontend estático sin build; `gui/controller.py` como único consumidor de los módulos de dominio (TLE, rotctld, skyfield) con hilo de seguimiento daemon, reconexión no bloqueante y `snapshot()` JSON-safe; frontend dark "mission control" con KPIs, tabla de pases, gráficos Az/El canvas, skyplot polar y consola de logs. 104 tests OK (61 legacy intactos). Entry points: `python3 gui/gui.py` y `python3 -m gui.web`.
+* Proyecto 03: `gui/gui.py` reescrito como launcher retrocompatible; GUI Tkinter original preservada en `gui/legacy_tk_gui.py`.
+* `.ai/MASTER_PLAN.md`, `.ai/PROJECT_STATE.md`, `CHANGELOG.md` actualizados tras el milestone.
+
+---
+
+# Sesión anterior (2026-12-23)
 
 Trabajo realizado
 

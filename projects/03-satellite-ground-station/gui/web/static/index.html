@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satellite Ground Station — Proyecto 03</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <!-- ===== Barra superior ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◉</span>
+      <div class="brand-text">
+        <h1>Satellite Ground Station</h1>
+        <span class="brand-sub">Proyecto 03 · Estación terrena</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <label class="field">
+        <span>_satélite</span>
+        <select id="sat-select" title="Satélite seleccionado"></select>
+      </label>
+      <button id="btn-demo" class="btn" title="Cargar biblioteca demo">Demo TLEs</button>
+      <button id="btn-add-tle" class="btn" title="Añadir TLE manual">+ TLE</button>
+      <button id="btn-tracking" class="btn btn-primary" title="Iniciar/detener seguimiento">▶ Seguir</button>
+    </div>
+
+    <div class="topbar-right">
+      <span id="mode-badge" class="badge">—</span>
+      <span id="rotor-badge" class="badge">rotor: —</span>
+      <span id="utc-clock" class="clock">--:--:-- UTC</span>
+    </div>
+  </header>
+
+  <!-- ===== Cuerpo ===== -->
+  <main class="layout">
+    <section class="col-main">
+      <!-- KPIs -->
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi"><span class="kpi-label">Azimut</span><span class="kpi-value" id="kpi-az">—</span></div>
+        <div class="kpi"><span class="kpi-label">Elevación</span><span class="kpi-value" id="kpi-el">—</span></div>
+        <div class="kpi"><span class="kpi-label">Distancia</span><span class="kpi-value" id="kpi-dist">—</span></div>
+        <div class="kpi"><span class="kpi-label">Despl. Doppler</span><span class="kpi-value" id="kpi-doppler">—</span></div>
+        <div class="kpi"><span class="kpi-label">Frec. corregida</span><span class="kpi-value" id="kpi-freq">—</span></div>
+        <div class="kpi"><span class="kpi-label">Estado</span><span class="kpi-value" id="kpi-vis">—</span></div>
+      </div>
+
+      <!-- Graficas -->
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-title">AZ / EL — tiempo <span class="panel-hint" id="hist-count"></span></div>
+          <canvas id="chart-timeseries" height="220"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Skyplot polar <span class="panel-hint">N arriba · el centrado</span></div>
+          <canvas id="chart-skyplot" height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- Pases -->
+      <div class="panel">
+        <div class="panel-title">Próximos pases (48 h)</div>
+        <div class="table-wrap">
+          <table id="passes-table">
+            <thead>
+              <tr><th>AOS (UTC)</th><th>Culminación</th><th>LOS (UTC)</th>
+                  <th class="num">El máx</th><th class="num">Duración</th>
+                  <th class="num">AZ entrada</th><th class="num">AZ salida</th></tr>
+            </thead>
+            <tbody id="passes-body"><tr><td colspan="7" class="empty">sin datos — selecciona un satélite</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Rail lateral ===== -->
+    <aside class="col-side">
+      <div class="panel">
+        <div class="panel-title">Seguimiento</div>
+        <div class="row">
+          <button id="btn-start" class="btn btn-primary">▶ Iniciar</button>
+          <button id="btn-stop" class="btn btn-danger">■ Detener</button>
+        </div>
+        <div class="row meta"><span id="tick-info">tick 0</span><span id="track-info">detenido</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">SDR · Doppler</div>
+        <div class="row">
+          <input id="sdr-freq" type="number" step="1000" min="100000" value="137100000">
+          <button id="btn-freq" class="btn">Hz</button>
+        </div>
+        <div class="row presets">
+          <button class="btn btn-mini" data-freq="137100000">NOAA-2 137.10</button>
+          <button class="btn btn-mini" data-freq="137912500">MOPA 137.91</button>
+          <button class="btn btn-mini" data-freq="437100000">ISS 437.10</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Rotor <span class="panel-hint" id="rotor-target"></span></div>
+        <div class="row">
+          <button id="btn-rotor-connect" class="btn">Conectar</button>
+          <button id="btn-rotor-disconnect" class="btn">Desconectar</button>
+        </div>
+        <div class="row">
+          <input id="rotor-az" type="number" step="1" min="0" max="360" placeholder="AZ °">
+          <input id="rotor-el" type="number" step="1" min="0" max="90" placeholder="EL °">
+          <button id="btn-point" class="btn">Apuntar</button>
+        </div>
+        <div class="row">
+          <button id="btn-home" class="btn">⌂ Home</button>
+          <button id="btn-rotor-stop" class="btn btn-danger">Stop</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Observador</div>
+        <div class="row">
+          <input id="obs-lat" type="number" step="0.0001" placeholder="lat">
+          <input id="obs-lon" type="number" step="0.0001" placeholder="lon">
+          <input id="obs-elev" type="number" step="1" placeholder="elev m">
+          <button id="btn-observer" class="btn">OK</button>
+        </div>
+      </div>
+
+      <div class="panel log-panel">
+        <div class="panel-title">Log</div>
+        <div id="log-console" class="log-console"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===== Modal añadir TLE ===== -->
+  <dialog id="tle-modal">
+    <form id="tle-form" method="dialog">
+      <h2>Añadir TLE</h2>
+      <label>Nombre <input id="tle-name" required placeholder="ISS (ZARYA)"></label>
+      <label>Línea 1 <input id="tle-line1" required placeholder="1 25544U ..."></label>
+      <label>Línea 2 <input id="tle-line2" required placeholder="2 25544 ..."></label>
+      <menu>
+        <button value="cancel" class="btn">Cancelar</button>
+        <button id="tle-submit" class="btn btn-primary">Añadir</button>
+      </menu>
+      <p id="tle-modal-error" class="modal-error"></p>
+    </form>
+  </dialog>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

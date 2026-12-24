@@ -4,6 +4,26 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
+## 2026-12-24
+
+Añadido:
+
+* `projects/03-satellite-ground-station/gui/` — **GUI web local con arquitectura desacoplada** (Opción A del MASTER_PLAN):
+  * `gui/controller.py` — controlador único UI-agnóstico: único consumidor de `tle_manager`, `rotctld_client` y `skyfield_tracker`; hilo de seguimiento daemon con apagado limpio, reconexión al rotor no bloqueante con throttle, predicción de pases en hilo aparte, validación de TLE/frecuencia/ángulos, `snapshot()` JSON-safe (casts explícitos de tipos numpy)
+  * `gui/web/` — backend Flask (REST + SSE) en 127.0.0.1:8037; entry point `python3 -m gui.web` con `--web-host/--web-port/--no-browser`
+  * `gui/web/static/` — frontend sin build: tema oscuro "mission control" con tokens CSS centralizados, KPIs, tabla de pases, gráficos Az/El en canvas + skyplot polar, consola de logs con severidad, modal TLE
+  * `gui/test_controller.py` y `gui/test_web_api.py` — tests headless del controlador y de la API web; total 104 tests OK (61 legacy intactos)
+
+Modificado:
+
+* `projects/03-satellite-ground-station/gui/gui.py` — reescrito como launcher retrocompatible (re-exporta constantes y `parse_args`, `main()` arranca el servidor web); sin tkinter a nivel de módulo
+* `projects/03-satellite-ground-station/gui/legacy_tk_gui.py` — GUI Tkinter original preservada íntegra (nueva ubicación)
+* `.ai/MASTER_PLAN.md`, `.ai/PROJECT_STATE.md` — estado actualizado
+
+**Balance de la sesión**: La GUI del Proyecto 03 pasa de Tkinter acoplado a arquitectura web local desacoplada (backend Flask + frontend estático), manteniendo compatibilidad total con los tests legacy y los entry points históricos.
+
+---
+
 ## 2026-12-23 (sesión 2)
 
 Mejorado:
