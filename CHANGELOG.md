@@ -4,6 +4,27 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
+## 2026-12-25
+
+Añadido:
+
+* `projects/03-satellite-ground-station/gui/settings.py` — **persistencia de configuración y logging** (Fase F): esquema tipado `DEFAULTS` + `validate_values()` (colección de todos los errores, coerción de strings numéricos, rechazo de bools en campos numéricos, elevación negativa permitida por validez física), clase `Settings` (ruta XDG-config inyectable, carga en init, guardado atómico tmp+fsync+os.replace), `resolve(cli, stored)` (precedencia CLI > archivo > defaults), `install_file_logging()` → sink o None (RotatingFileHandler 512KB×3, deduplicación por tag, flask-optional para defaults web), `SettingsError`, rutas `default_config_path()`/`default_log_path()` (XDG con fallback `~`)
+* `projects/03-satellite-ground-station/gui/test_settings.py` — 31 tests headless: 6 clases (TestDefaultsSchema, TestValidateValues, TestSettingsStore, TestResolve, TestXdgPaths, TestFileLogging); total suite 135 tests OK
+* Flags CLI nuevos en ambos entry points: `--config PATH`, `--log-file PATH`, `--no-log-file`, `--save-settings`; grupos argparse (rotctld / observador-SDR / servidor web / persistencia local); sentinels `None` para que CLI no pise defaults históricos; códigos de salida 2 config inválida / 1 OSError servidor / 0 éxito
+
+Modificado:
+
+* `projects/03-satellite-ground-station/gui/controller.py` — kwarg `log_sink=None`: `_log()` reenvía al sink fuera del lock con try/except (logging nunca rompe el control); logs de ciclo de vida "Controlador iniciado (modo DEMO/ROTCTLD)" / "Controlador cerrado"
+* `projects/03-satellite-ground-station/gui/web/__main__.py` — reescrito con resolución de settings (CLI > guardado > defaults), logging a fichero y persistencia `--save-settings`; delega a `Settings.resolve`
+* `projects/03-satellite-ground-station/gui/gui.py` — `main()` delega ahora en `gui.web.__main__.main` (ambos entry points comparten exactamente la misma precedencia de settings + logging); `parse_args` intacto (bloqueado por test_gui.py)
+* `.ai/MASTER_PLAN.md`, `.ai/PROJECT_STATE.md` — Fase F logs+configuración marcadas `[x]`
+
+Verificado: 135 tests OK; smoke tests de ambos entry points (`gui/gui.py` y `-m gui.web`) con XDG aislados — HTTP 200 en `/` y `/api/state`, fichero de log escrito con 2 líneas de ciclo de vida, `--save-settings` persiste el esquema completo, segunda ejecución respeta el fichero guardado (puerto desde archivo), `--no-log-file` no añade líneas, `--no-demo` arranca en modo ROTCTLD con reconexión no bloqueante.
+
+**Balance de la sesión**: La Fase F de software PC queda completa en su parte de PC (GUI, logs, configuración). Todo lo restante del Proyecto 03 (Fases B validación Gpredict/rotctld real, C-E firmware/mecánica, G-J SDR/recepción) requiere hardware físico.
+
+---
+
 ## 2026-12-24
 
 Añadido:

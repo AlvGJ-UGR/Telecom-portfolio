@@ -110,32 +110,23 @@ def parse_args(argv=None):
 # Entry point
 # ----------------------------------------------------------------------
 
-def main(argv=None):
-    """Arranca la estacion terrena: backend local + interfaz web."""
-    args = parse_args(argv)
-    controller = Controller(
-        demo=args.demo,
-        host=args.host,
-        port=args.port,
-        timeout=args.timeout,
-        observer_lat=args.observer_lat,
-        observer_lon=args.observer_lon,
-        observer_elev=args.observer_elev,
-        sdr_freq=args.sdr_freq,
-        track_interval=args.track_interval,
-    )
-    try:
-        from .web.server import run_server
-        run_server(controller, host=args.web_host, port=args.web_port,
-                   open_browser=not args.no_browser)
-    except ImportError:
-        # Lanzamiento como script suelto (sys.path ya corregido arriba)
-        from web.server import run_server
-        run_server(controller, host=args.web_host, port=args.web_port,
-                   open_browser=not args.no_browser)
-    finally:
-        controller.shutdown()
+def main(argv=None) -> int:
+    """Arranca la estacion terrena delegando en ``gui.web.__main__``.
+
+    Ambos puntos de entrada (``python3 gui.py`` y ``python3 -m gui.web``)
+    comparten ahora la misma prioridad de configuración
+    (CLI > fichero de ajustes XDG > defaults) y el mismo logging a fichero.
+    ``parse_args`` se conserva intacto: lo usan las pruebas y cualquier
+    script externo que importe este modulo.
+    """
+    # Modo script (python3 gui.py): hacer importable el directorio padre
+    # como paquete ``gui``. En modo paquete ya está en sys.path.
+    parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if parent not in sys.path:
+        sys.path.insert(0, parent)
+    from gui.web.__main__ import main as _web_main
+    return _web_main(argv)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

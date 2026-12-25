@@ -47,9 +47,19 @@ Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos d
 
 Fecha:
 
-2026-12-24
+2026-12-25
 
 ---
+
+Trabajo realizado
+
+* Proyecto 03: **Fase F completada — logs y configuración** — nuevo módulo `gui/settings.py` (esquema tipado con validación que recoge todos los errores, coerción de tipos, guardado atómico, rutas XDG, `resolve()` con precedencia CLI > archivo > defaults) + logging rotatorio a fichero integrado con el controlador vía `log_sink` (fuera del lock, aislado con try/except). 31 tests nuevos (`gui/test_settings.py`), total 135 OK. Smoke tests de ambos entry points verificados con XDG aislados.
+* Proyecto 03: `gui/gui.py` y `python3 -m gui.web` comparten ahora exactamente la misma resolución de settings y logging; flags nuevos `--config`, `--log-file`, `--no-log-file`, `--save-settings`.
+* `.ai/MASTER_PLAN.md`, `.ai/PROJECT_STATE.md`, `CHANGELOG.md` actualizados tras el milestone.
+
+---
+
+# Sesión anterior (2026-12-24)
 
 Trabajo realizado
 

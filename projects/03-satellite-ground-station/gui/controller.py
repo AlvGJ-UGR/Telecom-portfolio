@@ -109,6 +109,7 @@ class Controller:
         observer_elev: float = DEFAULT_OBSERVER_ELEV,
         sdr_freq: float = DEFAULT_SDR_FREQ_HZ,
         track_interval: float = DEFAULT_TRACK_INTERVAL,
+        log_sink=None,
     ) -> None:
         if track_interval <= 0:
             raise ValueError("track_interval debe ser > 0")
@@ -119,6 +120,9 @@ class Controller:
         self._lock = threading.RLock()
         self._stop_event = threading.Event()
         self._closed = False
+        # Callback opcional (level, msg) para logging persistente a fichero;
+        # ver gui.settings.install_file_logging(). None = sin logging externo.
+        self._log_sink = log_sink
 
         self._demo = bool(demo)
         self._host = host
@@ -158,9 +162,20 @@ class Controller:
     # --- Logging interno ---
 
     def _log(self, level: str, msg: str) -> None:
-        """Registra un evento con marca de tiempo UTC y severidad."""
+        """Registra un evento con marca de tiempo UTC y severidad.
+
+        Si se pasó log_sink en la construcción, además reenvía cada evento
+        al callback (p. ej. logging persistente a fichero). Un fallo del
+        sink nunca rompe el controlador.
+        """
         with self._lock:
             self._logs.append({"t": _iso(_utcnow()), "level": level, "msg": msg})
+        sink = self._log_sink
+        if sink is not None:
+            try:
+                sink(level, msg)
+            except Exception:  # el logging nunca debe romper el control
+                pass
 
     def logs(self) -> list:
         with self._lock:
