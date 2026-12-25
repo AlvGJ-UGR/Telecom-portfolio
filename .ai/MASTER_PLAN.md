@@ -106,7 +106,7 @@ Software PC
 * [x] logs — sistema de logging estructurado con rotación (`gui/settings.py::install_file_logging`): archivo XDG-state, deduplicación de handlers, integración con el controlador vía `log_sink` (2026-12-25)
 * [x] configuración — persistencia de ajustes con esquema tipado y validación (`gui/settings.py`): `Settings`/`resolve`, precedence CLI > archivo > defaults, guardado atómico, rutas XDG-config, validación estricta de parámetros (lat/lon/frecuencia/elevación), 31 tests OK (2026-12-25)
 * [x] seguimiento automático — cliente `rotctld` standalone (`rotor/satellite_tracker.py`), con predicción de próximo pase, validado end-to-end contra el bridge en modo demo y con datos reales de NOAA 19
-* [ ] visualización satélite — `rotor/satellite_map.py` (ground track matplotlib/folium, cobertura, deteccion pases, 23 tests OK)
+* [x] visualización satélite — `rotor/satellite_map.py` (ground track matplotlib/folium, cobertura, deteccion pases, 23 tests OK; tests en `rotor/tests/test_satellite_map.py`)
 * [ ] logs
 * [ ] configuración
 
