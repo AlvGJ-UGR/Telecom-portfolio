@@ -170,8 +170,8 @@ function fitCanvas(canvas) {
   return ctx;
 }
 
-const GRID = "rgba(139, 148, 158, 0.15)";
-const AXIS = "rgba(139, 148, 158, 0.6)";
+const GRID = "rgba(43, 60, 94, 0.35)";
+const AXIS = "rgba(139, 156, 181, 0.55)";
 
 function drawSeriesChart(canvas, history) {
   const ctx = fitCanvas(canvas);
@@ -206,10 +206,10 @@ function drawSeriesChart(canvas, history) {
     }
     ctx.stroke();
   };
-  // AZ 0-360 -> y invertido (0° arriba); colores = tokens --cyan/--violet
-  line((h) => h.az_deg, "#39c5cf", (v) => 1 - v / 360);
+  // AZ 0-360 -> y invertido (0° arriba); colores = tokens --teal/--accent
+  line((h) => h.az_deg, "#38d1cc", (v) => 1 - v / 360);
   // EL -90..90 -> mapeada a todo el alto, 90° arriba
-  line((h) => h.el_deg, "#ab7df6", (v) => 1 - (v + 90) / 180);
+  line((h) => h.el_deg, "#f2a33c", (v) => 1 - (v + 90) / 180);
 }
 
 function drawSkyplot(canvas, position) {
@@ -248,7 +248,7 @@ function drawSkyplot(canvas, position) {
 
   // Rastro: estela de las últimas muestras (solo si visible)
   if (position.visible && state.history.length > 1) {
-    ctx.strokeStyle = "rgba(57, 197, 207, 0.4)";
+    ctx.strokeStyle = "rgba(56, 209, 204, 0.4)";
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     let started = false;
@@ -264,7 +264,7 @@ function drawSkyplot(canvas, position) {
   }
 
   // Punto actual con halo
-  const color = position.visible ? "#3fb950" : "#f85149";
+  const color = position.visible ? "#43d97b" : "#f4516c";
   ctx.fillStyle = color;
   ctx.globalAlpha = 0.25;
   ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill();

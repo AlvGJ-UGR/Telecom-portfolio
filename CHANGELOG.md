@@ -4,6 +4,20 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
+## 2026-12-25 (sesión 2)
+
+Modificado:
+
+* `projects/03-satellite-ground-station/gui/web/static/css/style.css` — **redesign completo con dirección de arte "ORBITAL CONSOLE"**: identidad visual original de consola de misión aeroespacial industrial. Fondo de vacío espacial con starfield CSS (`body::before`, 12 radial-gradients 1-1.5px con destellos ámbar/teal) + rejilla fina y viñeta (`body::after`); tokens de color rehechos (accent ámbar `#f2a33c` para marca/acciones primarias, teal `#38d1cc` para telemetría); tipografía mono-forward con micro-labels en mayúsculas y letter-spacing, numerales tabulares; paneles angulosos (radius 3-4px) con brackets HUD en esquinas; scanlines sobre canvas y consola de log; LEDs de estado en badges; glow en focus/hover; bloque `prefers-reduced-motion`; nuevo breakpoint 640px (KPIs 2 columnas, topbar envolvente, layout apilado); el panel de pases se estira para llenar la columna izquierda (`flex:1` + scroll interno). Se conservan todos los nombres de tokens y clases que usa el JS (`--cyan`, `--fg-faint`, `--success`, `badge ok/err/warn/info`, `kpi-value success/error`, `log-line`, `btn*`, `empty`, `num`, `presets`, `meta`) como alias, sin romper ningún contrato.
+* `projects/03-satellite-ground-station/gui/web/static/js/app.js` — colores de los canvas alineados con la nueva paleta: grid/ejes, series AZ `#38d1cc` / EL `#f2a33c`, trail del skyplot teal translúcido, punto de posición visible `#43d97b` / no visible `#f4516c` (canvas no resuelve variables CSS: se mantienen los hex literales, patrón previo).
+* `projects/03-satellite-ground-station/gui/web/static/index.html` — meta `color-scheme: dark`, favicon SVG inline (data-URI, sin peticiones extra), `role="log"` + `aria-label` en la consola de logs. Todos los IDs referenciados por app.js intactos.
+
+Verificado: 135 tests OK (`python3 -m pytest gui/test_*.py -q`); servidor arrancado con XDG aislado; capturas headless reales en 1440×900 (Chrome) y 620×900 (Chrome) confirman layout desktop y breakpoint móvil; API ejercitada end-to-end vía curl (POST /api/demo, select, tracking start, history 500+, doppler, logs) sin errores en el log del servidor.
+
+Nota: la predicción de pases devuelve 0 con los TLEs demo (epoch 2025/001 frente a la fecha actual simulada) porque el decaimiento orbital acumulado aleja la órbita; comportamiento preexistente y ya documentado en `tle_manager.py` ("no deben usarse para pases reales"). No es regresión del redesign.
+
+---
+
 ## 2026-12-25
 
 Añadido:
