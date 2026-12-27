@@ -4,6 +4,36 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
+## 2026-12-26 (sesión 3)
+
+Añadido:
+
+* `projects/03-satellite-ground-station/sdr/__init__.py` — nuevo paquete `sdr/` (preparación de software de Fase G): docstring con propósito y `__version__ = "0.1.0"`.
+* `projects/03-satellite-ground-station/sdr/frequency_table.py` — **tabla de perfiles de servicio 137 MHz** con trazabilidad: dataclass congelada `SatelliteProfile` (nombre, NORAD, servicio APT/LRPT, frecuencia nominal con `freq_status="community-unverified"`, estado del servicio verificado con fecha y fuente); 7 perfiles (METEOR-M2 3/4 operativos, 2 históricos LRPT, NOAA-15 desmantelado 2025-08-19, NOAA-18/19 sin APT); API: `list_profiles(service, active_only)`, `get_profile(name, norad_id)` case-insensible con detección de ambigüedad, `validate_freq` propia (duplicación deliberada para mantener `sdr/` desacoplado de `gui/`, documentada en DECISIONS.md), `profile_to_dict`.
+* `projects/03-satellite-ground-station/sdr/doppler_schedule.py` — **generador de horarios Doppler** que reutiliza el motor SGP4 del proyecto (`gui/skyfield_tracker.py`): carga TLE desde fichero (2 o 6 líneas), `build_schedule_for_tle` (paseos vía `predict_passes` + muestreo lineal N puntos AOS→LOS de `doppler_shift_hz`), salida CSV (una fila por muestra) o JSON, CLI argparse completa (`--tle/--sat-name/--norad-id/--lat/--lon/--elev/--hours/--min-elev/--freq/--samples/--out/--format`), códigos de salida 0/1/2; `--sat-name` sin `--tle` explica que la tabla no lleva TLE y da la URL de CelesTrak.
+* `projects/03-satellite-ground-station/sdr/reception_chain_design.md` — **documento de diseño de la cadena de recepción**: estado real del servicio en 137 MHz verificado con fuente (APT extinto: NOAA-15 desmantelado 2025-08-19 → LRPT Meteor-M2 3/4 es el único objetivo VHF operativo; TLEs CelesTrak descargados y confirmados operativos 2026-12-26); parámetros de señal APT y LRPT verificados contra fuentes primarias; advertencia de trazabilidad para frecuencias por satélite (conocimiento de comunidad, verificar antes de usar); comparativa de antenas (V-dipolo → QFH → Yagi+rotador) con decisión de diseño; flowgraph GNU Radio LRPT (QPSK diferencial, sync words, RS 255/239, Viterbi, salida RGB); estrategia Doppler con 3 opciones y decisión provisional A+C (fija + grabación I/Q cruda), B (pre-compensación) documentada para cuando haya NTP; procedimiento experimental preparado pero sin ejecutar (ninguna medida inventada).
+* `projects/03-satellite-ground-station/sdr/test_frequency_table.py` — 15 tests headless (vocabularios, filtros, `validate_freq` con nan/inf, serialización, flag community-unverified).
+* `projects/03-satellite-ground-station/sdr/test_doppler_schedule.py` — 22 tests headless (carga TLE 2/6 líneas y errores, writers CSV/JSON con roundtrip y caso vacío, build orbital con fixture ISS guardado por SKYFIELD_AVAILABLE, CLI end-to-end con códigos de salida).
+
+Corregido:
+
+* `projects/03-satellite-ground-station/gui/skyfield_tracker.py` — **bugfix de bug latent**: `current_position(t)` lanzaba `AttributeError: 'Angle' object has no attribute 'km'` cuando el satélite estaba sobre el horizonte (`elevation_km=alt.km`; solo se evaluaba en pases reales). Corregido con aproximación esférica documentada (ley del coseno, R=6371 km) a partir del rango topocéntrico `dist.km` y la elevación aparente; el campo pasa a significar "altitud sobre el nivel del mar" como indicaba su docstring.
+* `projects/03-satellite-ground-station/gui/test_skyfield_tracker.py` — test de regresión: recorre 24 h muestreando cada 5 min; si hay instantes visibles, `elevation_km` debe ser float > 0 y < 5000 km.
+
+Modificado:
+
+* `.ai/MASTER_PLAN.md` — Fase G: nuevo ítem `[x]` "preparación de software"; ítems GNU Radio/NOAA/Meteor/SDR++/sincronización anotados con estado real (pendientes de hardware).
+* `.ai/PROJECT_STATE.md` — Última sesión 2026-12-26; "Próxima tarea" actualizada (la preparación SDR de software está hecha; el siguiente paso de valor real es hardware).
+* `.ai/DECISIONS.md` — entrada 2026-12-26: estructura del paquete `sdr/` y duplicación deliberada de `validate_freq`.
+
+Verificado:
+
+* Suite completa: **173 tests OK** (`python3 -m pytest gui/test_*.py sdr/test_*.py -q`; 135 previos intactos + 37 nuevos + 1 regresión).
+* Dogfood real del generador con TLEs CelesTrak de METEOR-M2 3 (57166) y METEOR-M2 4 (59051), observador Madrid (40.4168, -3.7038, 650 m), ventana 48 h, elevación mín 10°, 20 muestras/pase: **16 pases CSV / 17 JSON** (un pase entró en la ventana entre ejecuciones), elevaciones máximas hasta ~34°, duración ~9.5 min, **shifts −2996…+2995 Hz en 137.1 MHz** — orden de magnitud físicamente coherente con LEO mm≈14.2 (v_radial máx ≈ 6.5 km/s → Δf = f·v/c ≈ 3 kHz). Es comprobación de coherencia física, no medida de recepción.
+* CLI: exit 0 en rutas válidas (CSV y JSON), exit 2 en argumentos inválidos (`--sat-name` sin TLE con mensaje útil, fichero inexistente); no se crea fichero de salida en errores.
+
+---
+
 ## 2026-12-25 (sesión 2)
 
 Modificado:

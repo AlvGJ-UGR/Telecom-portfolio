@@ -115,3 +115,27 @@ Consecuencias:
 * El "cálculo Doppler" pendiente en `MASTER_PLAN.md` pasa a ser "verificar que la compensación Doppler de Gpredict se aplica correctamente en la integración", no un cálculo a implementar desde cero.
 * Si en el futuro se decide implementar predicción orbital propia, debe documentarse aquí la razón técnica que motive revertir esta decisión, antes de empezar ese trabajo.
 
+---
+
+## 2026-12-26
+
+Decisión:
+
+El paquete `sdr/` (Proyecto 03) se mantiene **desacoplado de `gui/`**: no importa nada de `gui/` salvo `gui.skyfield_tracker` (el motor orbital, que es el punto de reutilización deliberado), y duplica de forma deliberada la función `validate_freq` (finita y > 0) que ya existe en `gui/controller.py`.
+
+Justificación:
+
+* `gui/` es una capa de aplicación (Tkinter/Flask/controller) y `sdr/` debe poder usarse headless (CLI, cron, scripts de campaña) sin arrastrar dependencias de UI ni de flask.
+* El duplicar una validación de 2 líneas evita acoplar `sdr/` → `gui/` por una sola función; el coste de mantenimiento es mínimo y está documentado en el docstring de `sdr/frequency_table.py`.
+* La reutilización del motor orbital SGP4 sí se hace (`from gui.skyfield_tracker import Observer, SkyfieldTracker`) porque reimplementar SGP4/observador sería exactamente el tipo de reinención que la decisión de Gpredict (2026-07-02) prohíbe.
+
+Alternativas descartadas:
+
+1. Mover `validate_freq` a un módulo común `core/` — descartado por ahora: crear una capa `core/` para una función de 2 líneas hipotéticamente compartida añade estructura sin ganancia; si aparecen más símbolos compartidos, se reconsidera.
+2. Que `sdr/` importe de `gui/` directamente — descartado: invierte la dirección de dependencias (dominio acoplado a UI).
+
+Consecuencias:
+
+* `sdr/doppler_schedule.py` inserta la raíz del proyecto en `sys.path` para importar `gui.skyfield_tracker` (mismo patrón plano que usan los tests del repositorio; sin setup.py/packaging, coherente con el resto del proyecto).
+* Bugfix asociado: `gui/skyfield_tracker.py::current_position` usaba `alt.km` sobre un `Angle` skyfield (crash solo con el satélite sobre el horizonte); corregido con aproximación esférica documentada + test de regresión.
+

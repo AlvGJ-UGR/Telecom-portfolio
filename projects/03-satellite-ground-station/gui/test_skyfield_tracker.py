@@ -80,6 +80,28 @@ class TestSkyfieldTracker(unittest.TestCase):
         self.assertIsNotNone(pos)
         self.assertEqual(pos.timestamp, t)
 
+    def test_current_position_elevation_km_regression(self):
+        """Regresion 2026-12-26: current_position(t) no debe fallar con
+        el satelite sobre el horizonte (Bug: alt.km sobre un Angle).
+
+        Recorre 24 h muestreando cada 5 min; si hay instantes visibles,
+        elevation_km debe ser un float > 0.
+        """
+        from datetime import timedelta
+
+        base = datetime(2026, 12, 26, 0, 0, 0, tzinfo=timezone.utc)
+        saw_visible = False
+        for i in range(0, 24 * 60, 5):
+            pos = self.tracker.current_position(base + timedelta(minutes=i))
+            if pos.visible:
+                saw_visible = True
+                self.assertIsNotNone(pos.elevation_km)
+                self.assertGreater(pos.elevation_km, 0.0)
+                # LEO: altitud entre ~300 y ~2500 km para esta orbita
+                self.assertLess(pos.elevation_km, 5000.0)
+        # No se exige saw_visible (depende del epoch del TLE), pero en
+        # cualquier caso la llamada no debe lanzar excepcion.
+
     def test_doppler_shift(self):
         """Correccion Doppler calculada."""
         freq = 137_100_000.0  # 137.1 MHz

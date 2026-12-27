@@ -115,11 +115,12 @@ Software PC
 
 SDR
 
-* [ ] GNU Radio
-* [ ] NOAA
-* [ ] Meteor
-* [ ] SDR++
-* [ ] sincronización
+* [x] preparación de software (2026-12-26) — nuevo paquete `sdr/`: tabla de perfiles de servicio (`sdr/frequency_table.py`: 7 perfiles, frecuencias marcadas `community-unverified`), generador de horarios Doppler (`sdr/doppler_schedule.py`: reutiliza el motor SGP4 de `gui/skyfield_tracker.py`, salida CSV/JSON, CLI con códigos de salida; dogfood con TLEs reales CelesTrak de Meteor-M2 3/4 → 16-17 pases en 48 h, shifts ±3 kHz coherentes con LEO a 137 MHz) + documento de diseño de la cadena de recepción (`sdr/reception_chain_design.md`: parámetros APT/LRPT verificados con fuente, comparativa de antenas, diseño de flowgraph GNU Radio, estrategia Doppler A+C, procedimiento experimental pendiente de hardware); 37 tests headless nuevos (total 173 OK)
+* [ ] GNU Radio — flowgraph diseñado (documento `sdr/reception_chain_design.md` §7); implementación real pendiente de hardware
+* [ ] NOAA — estado del servicio verificado 2026-12-26: ya no hay ningún satélite con APT activo (NOAA-15 desmantelado 2025-08-19, NOAA OSPO); cadena APT conservada como diseño histórico de contingencia
+* [ ] Meteor — Meteor-M2 3 (57166) y Meteor-M2 4 (59051) confirmados operativos (TLE CelesTrak 2026-12-26); único objetivo VHF operativo actual; recepción real pendiente de hardware
+* [ ] SDR++ — previsto para verificación empírica de frecuencias por satélite (documento §9.1); pendiente de hardware
+* [ ] sincronización — pendiente de hardware (NTP/chrony para pre-compensación Doppler, opción B del documento §8)
 
 ---
 

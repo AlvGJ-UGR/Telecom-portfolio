@@ -47,11 +47,20 @@ Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos d
 
 Fecha:
 
-2026-12-25
+2026-12-26
 
 ---
 
 Trabajo realizado
+
+* Proyecto 03: **Fase G — preparación de software para la cadena SDR (sin hardware, sin medidas inventadas)** — nuevo paquete `sdr/` desacoplado de `gui/`: `sdr/frequency_table.py` (7 perfiles de servicio 137 MHz con trazabilidad: estado verificado del servicio y frecuencias marcadas `community-unverified`), `sdr/doppler_schedule.py` (generador de horarios Doppler que reutiliza el motor SGP4 de `gui/skyfield_tracker.py`; CSV/JSON; CLI con códigos de salida 0/1/2; `--sat-name` sin `--tle` explica que la tabla no lleva TLE y da la URL de CelesTrak), `sdr/reception_chain_design.md` (documento de diseño: estado real del servicio 137 MHz — APT extinto desde 2025-08-19, LRPT Meteor-M2 3/4 único objetivo operativo —, parámetros de señal verificados contra fuentes primarias, comparativa de antenas V-dipolo/QFH/Yagi, flowgraph GNU Radio LRPT, estrategia Doppler A+C con B documentada, procedimiento experimental pendiente de hardware). 37 tests headless nuevos (total suite 173 OK).
+* Proyecto 03: **bugfix en `gui/skyfield_tracker.py`** — `current_position(t)` crasheaba (`AttributeError: 'Angle' object has no attribute 'km'`) cuando el satélite estaba sobre el horizonte: `elevation_km` usaba `alt.km` siendo `alt` un ángulo skyfield. Corregido con aproximación esférica documentada (ley del coseno, R=6371 km) a partir del rango topocéntrico y la elevación aparente; test de regresión añadido que recorre 24 h muestreando cada 5 min.
+* Dogfood real del generador: TLEs CelesTrak de Meteor-M2 3/4 (descargados 2026-12-26, ambos operativos) → 16-17 pases en 48 h desde Madrid, elevaciones máximas hasta ~34°, shifts Doppler −2996…+2995 Hz en 137.1 MHz (coherente con LEO mm≈14.2: Δf = f·v/c ≈ 3 kHz).
+* `.ai/MASTER_PLAN.md` (Fase G: preparación de software marcada `[x]`, resto anotado con estado), `.ai/PROJECT_STATE.md`, `CHANGELOG.md`, `.ai/DECISIONS.md` (estructura del paquete `sdr/` y duplicación deliberada de `validate_freq`) actualizados.
+
+---
+
+# Sesión anterior (2026-12-25)
 
 * Proyecto 03: **Redesign visual de la GUI web — dirección de arte "ORBITAL CONSOLE"** — reescrito `gui/web/static/css/style.css` con identidad propia inspirada en consolas de misión aeroespaciales industriales: fondo de vacío espacial con starfield CSS (`body::before` radial-gradients) + rejilla/viñeta (`body::after`), acento ámbar de instrumentos `#f2a33c` para marca y acciones primarias, teal de telemetría `#38d1cc`, tipografía mono-forward (micro-labels en mayúsculas con letter-spacing, numerales tabulares), paneles angulosos (radius 3-4px) con brackets HUD via `::before/::after`, scanlines sobre canvas y consola de log, LEDs de estado en badges, bloqueo `prefers-reduced-motion`, nuevo breakpoint 640px (KPIs 2 columnas, topbar envolvente). Paleta de los canvas actualizada en `app.js` (series AZ/EL, trail del skyplot, punto de posición). `index.html`: meta `color-scheme: dark`, favicon SVG inline data-URI, `role="log"` en la consola. Verificado con capturas headless (Chrome/Firefox) en 1440×900 y 620×900, API ejercitada end-to-end (demo TLEs, select, tracking, history, doppler, logs) y 135 tests OK.
 * Proyecto 03: **Fase F completada — logs y configuración** — nuevo módulo `gui/settings.py` (esquema tipado con validación que recoge todos los errores, coerción de tipos, guardado atómico, rutas XDG, `resolve()` con precedencia CLI > archivo > defaults) + logging rotatorio a fichero integrado con el controlador vía `log_sink` (fuera del lock, aislado con try/except). 31 tests nuevos (`gui/test_settings.py`), total 135 OK. Smoke tests de ambos entry points verificados con XDG aislados.
@@ -229,7 +238,7 @@ Verificar cada asunción de la tabla (requiere inspección física de hardware q
 Claude debe comenzar siempre por esta tarea salvo que el usuario indique otra.
 
 > Las 3 antenas del Proyecto 02 (Yagi, biquad, helicoidal) y el rotor del Proyecto 03 tienen ya diseño + simulación + soporte 3D validado geométricamente. **No queda diseño de software razonable pendiente en ninguno de los dos proyectos** — lo que queda (matching de la helicoidal, plano de tierra metálico, footprint de conectores reales) son afinados menores, no nuevas piezas de ingeniería sustancial.
-> **Recomendación explícita y ya repetida varias veces en sesiones anteriores**: el siguiente paso de valor real es hardware — impresora 3D, NanoVNA, Arduino/ESP32 + microswitches — no más diseño. Si se pide continuar en software de todos modos, las opciones que quedan son: (1) el matching de la helicoidal (ahusado de Kraus) y el plano de tierra metálico, (2) revisar/mejorar la calidad de la documentación existente (menos valioso a estas alturas que hardware, pero mejor que generar una cuarta antena sin necesidad clara), o (3) intentar de nuevo compilar el firmware del rotor por otra vía (p.ej. buscar un espejo de arduino-cli en un dominio permitido).
+> **Recomendación explícita y ya repetida varias veces en sesiones anteriores**: el siguiente paso de valor real es hardware — impresora 3D, NanoVNA, Arduino/ESP32 + microswitches, dongle SDR RTL-SDR + antena 137 MHz — no más diseño. La preparación de software de la Fase G (SDR) ya está completa (2026-12-26: `sdr/` — tabla de frecuencias, generador Doppler dogfoodeado con TLEs reales, diseño de cadena documentado); todo lo restante de las Fases G–J depende de recepción real. Si se pide continuar en software de todos modos, las opciones que quedan son: (1) el matching de la helicoidal (ahusado de Kraus) y el plano de tierra metálico, (2) revisar/mejorar la calidad de la documentación existente (menos valioso a estas alturas que hardware, pero mejor que generar una cuarta antena sin necesidad clara), o (3) intentar de nuevo compilar el firmware del rotor por otra vía (p.ej. buscar un espejo de arduino-cli en un dominio permitido).
 
 ---
 

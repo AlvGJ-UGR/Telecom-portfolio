@@ -137,6 +137,21 @@ class SkyfieldTracker:
         c_kms = 299792.458  # speed of light in km/s
         doppler_frac = radial_velocity / c_kms
 
+        # Altitud sobre el nivel del mar (aproximacion Esferica a partir
+        # del rango topocentrico y la elevacion aparente). NOTA: `alt` es
+        # un angulo (skyfield Angle), no una distancia; el rango esta en
+        # `dist`. Formula (ley del coseno, Tierra esférica R=6371 km):
+        #   h = sqrt((R+h_obs)^2 + d^2 + 2 d (R+h_obs) sin(el)) - R
+        if visible:
+            r_obs_km = 6371.0 + self.observer.elevation_m / 1000.0
+            d_km = dist.km
+            sin_el = math.sin(math.radians(alt.degrees))
+            elev_km = math.sqrt(
+                r_obs_km ** 2 + d_km ** 2 + 2.0 * d_km * r_obs_km * sin_el
+            ) - r_obs_km
+        else:
+            elev_km = None
+
         return SatellitePosition(
             name=self.satellite.name,
             timestamp=t or datetime.now(timezone.utc),
@@ -144,7 +159,7 @@ class SkyfieldTracker:
             el_deg=alt.degrees,
             distance_km=dist.km,
             visible=visible,
-            elevation_km=alt.km if visible else None,
+            elevation_km=elev_km,
             doppler_fraction=doppler_frac,
         )
 
