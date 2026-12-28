@@ -4,7 +4,27 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
-## 2026-12-26 (sesión 3)
+## 2026-12-27 (sesión 4) — organización y presentación del repositorio
+
+Modificado:
+
+* `.github/workflows/ci.yml` — nuevo job `project-03-gui-sdr-tests`: la CI ahora ejecuta la suite headless completa del Proyecto 03 (`gui/test_*.py` + `sdr/test_*.py`, 173 tests) con Python 3.11 + pytest/flask/skyfield; antes solo se ejercitaban los tests del bridge rotctld.
+* `.gitignore` — añadidos `*.zip` y `.pytest_cache/`.
+* `README.md` / `README.en.md` — fila del Proyecto 03 actualizada: consola de operación web local, GUI desacoplada y planificación Doppler con TLEs reales; stack añade Flask.
+* `projects/03-satellite-ground-station/README.md` — nueva sección "3. Software PC — GUI web local + preparación de recepción SDR" (gui/web mission-control, controller, settings, skyfield_tracker, sdr/frequency_table, sdr/doppler_schedule, reception_chain_design); línea de estado actualizada; checklist: añadidos ítems completados (software PC, preparación Fase G) y uno pendiente nuevo (verificación empírica de frecuencias `community-unverified`).
+* `docs/index.html` (sitio GitHub Pages) — sección del Proyecto 03: lede menciona la consola web local; bloques "Software" (arquitectura desacoplada, 173 tests en CI) y "Results" (dogfood del generador Doppler con TLEs CelesTrak reales, etiquetado como comprobación de coherencia física, no medida de recepción).
+
+Eliminado del árbol de trabajo (no trackeado):
+
+* `projects/03-satellite-ground-station/gui.zip` — backup obsoleto de 82 MB (contenía `.venv` y cachés); movido a `/tmp/opencode/gui_backup_2026-12-23.zip` (preservado, no destruido).
+
+Verificado: 173 tests OK con el comando exacto de CI; HTML del sitio parsea sin errores.
+
+---
+
+---
+
+## 2026-12-26 (sesión 3) — Fase G: preparación de software SDR
 
 Añadido:
 

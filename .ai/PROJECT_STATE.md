@@ -45,11 +45,15 @@ Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos d
 
 # Última sesión
 
-Fecha:
+Trabajo realizado
 
-2026-12-26
+* Repo: **organización y presentación** — la CI ahora ejercita la suite completa del Proyecto 03 (nuevo job `project-03-gui-sdr-tests`: 173 tests gui+sdr con Python 3.11; antes solo corrían los del bridge rotctld). `.gitignore` ampli (`*.zip`, `.pytest_cache/`). README raíz (ES/EN) y README del Proyecto 03 documentan el subsistema de software PC (GUI web mission-control, `sdr/`); sitio GitHub Pages (`docs/index.html`) actualizado con la consola web y el dogfood del generador Doppler.
+* Higiene: `projects/03-satellite-ground-station/gui.zip` (backup obsoleto de 82 MB con `.venv` dentro, no trackeado) movido a `/tmp/opencode/gui_backup_2026-12-23.zip` — preservado, no destruido.
+* Verificado: 173 tests OK con el comando exacto de CI; HTML del sitio parsea sin errores.
 
 ---
+
+# Sesión anterior (2026-12-26)
 
 Trabajo realizado
 

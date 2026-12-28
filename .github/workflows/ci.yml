@@ -40,6 +40,21 @@ jobs:
       - name: rotctld bridge tests (no hardware)
         run: python3 -m unittest discover -s tests -v
 
+  project-03-gui-sdr-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/03-satellite-ground-station
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: pip install pytest flask skyfield
+      - name: GUI + SDR headless test suite (no hardware)
+        run: python3 -m pytest gui/test_*.py sdr/test_*.py -q
+
   project-04-link-budget:
     runs-on: ubuntu-latest
     defaults:

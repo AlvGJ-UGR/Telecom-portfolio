@@ -36,7 +36,7 @@ La antena (radiación, impedancia) alimenta el problema de red (adaptación a $Z
 |---|---|---|---|---|
 | 01 | [Fundamentos SDR: Espectro + ADS-B](projects/01-sdr-fundamentals/) | Cadena RF completa: antena → SDR → decodificación → geolocalización | Antena ground-plane $\lambda/4$, adaptación de impedancia por ángulo de radiales hacia $Z_0$ = 50 Ω, PSD (Welch) | Python, RTL-SDR, dump1090, NumPy/SciPy |
 | 02 | [Diseño de antenas + NanoVNA](projects/02-antenna-design-vna/) | Yagi, biquad y hélice: simulación NEC2 antes que fabricación | VSWR, $Z_0$, acoplamiento entre elementos parásitos, ganancia, relación F/B, ajuste de impedancia por simulación | PyNEC (NEC2), OpenSCAD, Python |
-| 03 | [Estación terrena de satélites](projects/03-satellite-ground-station/) | Antena QFH + rotor Az/El con seguimiento orbital real | Control y realimentación (homing por finales de carrera, homing y posicionamiento por pasos), cinemática de dos ejes, integración `rotctld` | Arduino/ESP32, Python (Skyfield), OpenSCAD |
+| 03 | [Estación terrena de satélites](projects/03-satellite-ground-station/) | Antena QFH + rotor Az/El con seguimiento orbital real y consola de operación web local | Control y realimentación (homing por finales de carrera, homing y posicionamiento por pasos), cinemática de dos ejes, integración `rotctld`, GUI web mission-control desacoplada, planificación Doppler con TLEs reales | Arduino/ESP32, Python (Skyfield, Flask), OpenSCAD |
 | 04 | [Red LoRa/Meshtastic alpina](projects/04-alpine-mesh-tracking/) | Mensajería y GPS off-grid en malla LPWAN | Acoplamiento de antena por banda, presupuesto de enlace, topología de red mesh | ESP32, módulos SX1276/78, Meshtastic |
 
 ---

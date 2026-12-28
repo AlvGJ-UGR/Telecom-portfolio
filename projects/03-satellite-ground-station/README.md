@@ -1,6 +1,6 @@
 # 03 — Estación terrena de satélites meteorológicos
 
-**Estado:** 🟡 En progreso — subsistema de rotor Az/El diseñado y probado en software
+**Estado:** 🟡 En progreso — software PC completo (GUI web local, logging, configuración, 173 tests en CI); rotor Az/El diseñado y probado en software; recepción real pendiente de hardware
 
 ## Objetivo
 
@@ -50,6 +50,20 @@ Motoriza el apuntamiento en dos ejes para seguir el paso del satélite en tiempo
 
 El puente `rotctld_bridge.py` incluye un **modo `--demo`** verificado end-to-end con el mismo protocolo de red que usa Gpredict (probado con `nc` contra la especificación real de `rotctld`, no solo simulado internamente) — evidencia de que la integración funciona antes de tener el hardware conectado.
 
+### 3. Software PC — GUI web local + preparación de recepción SDR
+
+Operación completa de la estación desde un navegador en `127.0.0.1`, con arquitectura desacoplada (la UI no conoce el dominio):
+
+- 🖥️ [`gui/web/`](gui/web/) — GUI web local tipo *mission control* (tema oscuro "ORBITAL CONSOLE"): backend Flask (REST + SSE) en `127.0.0.1:8037`, frontend estático sin build; KPIs de enlace, tabla de pases predichos, gráficos Az/El en canvas, skyplot polar y consola de logs en vivo. Entry points: `python3 gui/gui.py` y `python3 -m gui.web`
+- 🎛️ [`gui/controller.py`](gui/controller.py) — único consumidor de los módulos de dominio (TLE, rotctld, Skyfield) con lock RLock, hilo de seguimiento daemon y reconexión no bloqueante del rotor
+- ⚙️ [`gui/settings.py`](gui/settings.py) — configuración persistida con esquema tipado y validación que recoge todos los errores (precedencia CLI > archivo > defaults, guardado atómico, rutas XDG) + logging rotatorio a fichero
+- 🛰️ [`gui/skyfield_tracker.py`](gui/skyfield_tracker.py) — motor orbital propio (SGP4 vía Skyfield): Az/El, predicción de pases y corrección Doppler
+- 📡 [`sdr/frequency_table.py`](sdr/frequency_table.py) — tabla de perfiles de servicio 137 MHz con trazabilidad: estado verificado del servicio con fuente (APT ya no tiene satélites activos desde el desmantelamiento de NOAA-15 en 2025-08; LRPT Meteor-M2 3/4 es el único objetivo VHF operativo) y frecuencias comunitarias marcadas `community-unverified` hasta verificación primaria
+- 🗓️ [`sdr/doppler_schedule.py`](sdr/doppler_schedule.py) — generador de horarios Doppler (CSV/JSON) que reutiliza el motor SGP4 del proyecto; dogfoodeado con TLEs reales de CelesTrak: 16-17 pases/48 h con shifts de ±3 kHz coherentes con LEO en 137 MHz
+- 📄 [`sdr/reception_chain_design.md`](sdr/reception_chain_design.md) — diseño de la cadena de recepción LRPT/APT: parámetros de señal verificados contra fuente, comparativa de antenas, flowgraph GNU Radio, estrategia Doppler y procedimiento experimental (pendiente de hardware)
+
+Suite headless completa: **173 tests** (`python3 -m pytest gui/test_*.py sdr/test_*.py -q`), ejercitada en CI.
+
 ## Material / BOM
 
 | Elemento | Coste aprox. |
@@ -69,9 +83,12 @@ El puente `rotctld_bridge.py` incluye un **modo `--demo`** verificado end-to-end
 ### Checklist pendiente
 
 - [x] Diseñar la antena QFH/turnstile para 137 MHz (metodología, parámetros de calculadora y soporte 3D paramétrico listos)
+- [x] Software PC de operación (GUI web local mission-control, logging rotatorio, configuración tipada, 173 tests headless en CI) — ver sección "Software PC" arriba
+- [x] Preparar la recepción SDR en software (Fase G): tabla de frecuencias con trazabilidad, generador de horarios Doppler dogfoodeado con TLEs reales de CelesTrak, diseño de la cadena de recepción documentado — ver `sdr/`
 - [ ] Ejecutar la calculadora de John Coppens con el conductor real elegido y el radio de doblez de la pieza impresa, obtener H1/Dc1/H2/Dc2 finales
 - [ ] Imprimir el soporte con los valores finales e imprimir/doblar los 4 conductores helicoidales
 - [ ] Configurar RTL-SDR + software de recepción (SDR++/gqrx)
+- [ ] Verificar empíricamente las frecuencias centrales por satélite (marcadas `community-unverified` en `sdr/frequency_table.py`; procedimiento en `sdr/reception_chain_design.md` §9)
 - [ ] Decodificar señal APT/LRPT con `noaa-apt` o `SatDump`
 - [x] Definir la metodología de actualización automática de TLE en Gpredict (fuentes CelesTrak, frecuencia) — ver `docs/tle_update.md`; configuración real en la instalación del usuario pendiente
 - [x] Diseñar finales de carrera y homing del rotor — azimut y elevación completos (mecánica+firmware); elevación se calibra en campo (acoplador de eje independiente, ver `rotor/rotor_design.md`)

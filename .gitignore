@@ -17,6 +17,10 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Empaquetados locales / cachés de test
+*.zip
+.pytest_cache/
+
 # Datos grandes/temporales
 *.iq
 *.wav

@@ -215,7 +215,7 @@
         </div>
         <div class="eyebrow">137 MHz — NOAA / Meteor-M2</div>
         <h3>Satellite ground station: QFH + 2-axis tracking rotor</h3>
-        <p class="lede">A quadrifilar helicoidal antenna for weather-satellite reception, motorized on an azimuth/elevation rotor that speaks the same <span class="mono">rotctld</span> protocol as Gpredict — plus a standalone Skyfield client that can point at a named satellite with no GUI at all.</p>
+        <p class="lede">A quadrifilar helicoidal antenna for weather-satellite reception, motorized on an azimuth/elevation rotor that speaks the same <span class="mono">rotctld</span> protocol as Gpredict — plus a standalone Skyfield client that can point at a named satellite with no GUI at all, and a local web "mission control" console (Flask REST + SSE on 127.0.0.1) that ties pass prediction, Doppler correction and rotor control together in one dark-themed dashboard.</p>
         <dl class="spec-list">
           <div><dt>Resolution</dt><dd><span class="mono">0.088°/step</span> — from the gearbox's real 63.684:1 ratio, not the rounded "1/64" spec sheet</dd></div>
           <div><dt>Homing</dt><dd>Limit switches on both axes; firmware won't trust a position it hasn't referenced</dd></div>
@@ -234,12 +234,12 @@
               <div class="cs-block"><h5>Engineering problem</h5><p>Cheap stepper motors have no positional memory. Without homing, "software precision" of 0.088°/step is meaningless the moment the system loses power.</p></div>
               <div class="cs-block"><h5>Architecture</h5><p>Gpredict → rotctld protocol → rotctld_bridge.py → serial → Arduino firmware → steppers, with a parallel Skyfield-based standalone tracker as a GUI-free alternative.</p></div>
               <div class="cs-block"><h5>Hardware</h5><p>2× 28BYJ-48 + ULN2003 driver, limit microswitches on both axes, Arduino/ESP32, QFH in copper wire/tube over a PVC mast.</p></div>
-              <div class="cs-block"><h5>Software</h5><p>Python (Skyfield, pyserial), Arduino C++, Hamlib rotctld protocol, John Coppens' QFH calculator methodology.</p></div>
+              <div class="cs-block"><h5>Software</h5><p>Python (Skyfield, Flask, pyserial), Arduino C++, Hamlib rotctld protocol, John Coppens' QFH calculator methodology. PC side is fully decoupled: one controller module is the only consumer of the domain layer (TLE, rotctld, Skyfield), with a typed settings schema, rotating file logs and a 173-test headless suite running in CI.</p></div>
               <div class="cs-block"><h5>Methodology</h5><p>Delegate orbital mechanics to Gpredict/Skyfield rather than reimplementing SGP4 — effort goes into the rotor and the protocol bridge, the parts with real differential value.</p></div>
               <div class="cs-block"><h5>Simulations</h5><p>None orbital (delegated) — mechanical validation instead: every printable part rendered to STL and checked for real face connectivity with trimesh.</p></div>
               <div class="cs-block pending"><h5>Fabrication process</h5><p>Not started — awaiting printer, motors, and microswitches. All parts pre-validated and ready to print.</p></div>
               <div class="cs-block pending"><h5>Measurements</h5><p>Not started — real tracking error (commanded vs. reported Az/El) can only be measured with the physical rotor.</p></div>
-              <div class="cs-block"><h5>Results</h5><p>Firmware homing logic tested with a mocked serial port (success/timeout/parse cases, all passing). Orbital tracker validated against Skyfield's reference TLE and a real NOAA-19 TLE.</p></div>
+              <div class="cs-block"><h5>Results</h5><p>Firmware homing logic tested with a mocked serial port (success/timeout/parse cases, all passing). Orbital tracker validated against Skyfield's reference TLE and a real NOAA-19 TLE. The Doppler-schedule generator was dogfooded with live CelesTrak TLEs of Meteor-M2 3/4: 16-17 passes per 48 h with ±3 kHz shifts, physically consistent with a LEO at 137 MHz (not a reception measurement — no SDR hardware yet).</p></div>
               <div class="cs-block"><h5>Limitations</h5><p>Firmware hand-reviewed, not compiler-verified (blocked by a sandboxed network domain). Elevation homing needs field calibration by design, not a defect.</p></div>
               <div class="cs-block"><h5>Future improvements</h5><p>Compile-check the firmware on real Arduino tooling; validate rotctld_bridge.py against real Gpredict; measure Doppler-compensation accuracy on a live pass.</p></div>
             </div>
