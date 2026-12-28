@@ -43,7 +43,15 @@ Es el proyecto con mayor valor técnico y el que mejor demuestra conocimientos d
 
 ---
 
-# Última sesión
+# Última sesión (2026-12-28)
+
+Trabajo realizado
+
+* **Fix de CI preexistente**: el job `project-03-bridge-tests` fallaba en GitHub Actions desde hace varias runs (no por cambios recientes): no instalaba dependencias y `tests/test_satellite_map.py` importa `numpy`. Añadido paso `pip install numpy skyfield` en `.github/workflows/ci.yml`. Causa raíz confirmada reproduciendo el fallo con un venv limpio y verificando 62/62 OK tras el fix.
+
+---
+
+# Sesión 2026-12-27
 
 Trabajo realizado
 

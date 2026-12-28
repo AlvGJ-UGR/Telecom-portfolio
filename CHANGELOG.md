@@ -4,6 +4,14 @@ Registro de cambios relevantes del repositorio, sesión a sesión. Formato libre
 
 ---
 
+## 2026-12-28 (sesión 5) — fix CI: job rotctld bridge-tests fallaba por dependencias ausentes
+
+Modificado:
+
+* `.github/workflows/ci.yml` — el job `project-03-bridge-tests` ahora instala `numpy` y `skyfield` antes de correr los tests del rotor. Causa raíz del fallo preexistente en CI (runs 23 y 24, y anteriores): el job ejecutaba `unittest discover` sin instalar dependencias; `tests/test_satellite_map.py` importa `numpy` y `satellite_map.py`/`satellite_tracker.py` usan `skyfield`, de modo que en un runner limpio fallaba con `ModuleNotFoundError` (~2 s). Reproducido localmente con venv limpio (fallo idéntico) y verificado tras el fix (62/62 OK).
+
+---
+
 ## 2026-12-27 (sesión 4) — organización y presentación del repositorio
 
 Modificado:
